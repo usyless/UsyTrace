@@ -43,6 +43,7 @@ const defaults = {
 
     /** @export */ PPO: 48,
     /** @export */ delimitation: "tab",
+    /** @export */ exportFormat: "csv",
     /** @export */ inputCompensation: INPUT_COMPENSATION.NONE,
     /** @export */ lowFRExport: 20,
     /** @export */ highFRExport: 20000,
@@ -57,6 +58,40 @@ document.getElementById('restoreDefault')?.addEventListener('click', () => {
     resetToDefault();
     void createPopup("Restored settings to default");
 });
+
+const setExportFormat = (format, saveToStorage = true) => {
+    format = (format === 'txt') ? 'txt' : 'csv';
+    const e_exportFormat = document.getElementById('exportFormat');
+    if (e_exportFormat) e_exportFormat.value = format;
+    if (saveToStorage) {
+        try {
+            window.localStorage.setItem('exportFormat', format);
+        } catch {}
+    }
+    const updateButtons = (container) => {
+        if (!container) return;
+        for (const btn of container.querySelectorAll('[data-format]')) {
+            if (btn.dataset["format"] === format) {
+                btn.setAttribute('active', '');
+            } else {
+                btn.removeAttribute('active');
+            }
+        }
+    };
+    updateButtons(document.getElementById('exportFormatToggle'));
+    updateButtons(document.getElementById('exportFormatTogglePopup'));
+
+    const popupInput = document.getElementById('exportFileNameInput');
+    if (popupInput) {
+        popupInput.placeholder = `trace.${format}`;
+    }
+};
+
+const toggleExportFormat = () => {
+    const current = document.getElementById('exportFormat')?.value || defaults.exportFormat;
+    setExportFormat(current === 'csv' ? 'txt' : 'csv');
+};
+
 function resetToDefault() {
     for (const val in defaults) {
         const elem = document.getElementById(val);
@@ -64,6 +99,7 @@ function resetToDefault() {
         if (elem.type === 'checkbox') elem.checked = defaults[val];
         else elem.value = defaults[val];
     }
+    setExportFormat(defaults.exportFormat);
     ocrDebug?.update?.();
 }
 
@@ -596,6 +632,7 @@ const preferences = (() => {
     const e_colourTolerance = document.getElementById('colourTolerance');
     const e_PPO = document.getElementById('PPO');
     const e_delimitation = document.getElementById('delimitation');
+    const e_exportFormat = document.getElementById('exportFormat');
     const e_inputCompensation = document.getElementById('inputCompensation');
     const e_lowFRExport = document.getElementById('lowFRExport');
     const e_highFRExport = document.getElementById('highFRExport');
@@ -616,6 +653,7 @@ const preferences = (() => {
 
         PPO: () => e_PPO.value || defaults.PPO,
         delimitation: () => e_delimitation.value || defaults.delimitation,
+        exportFormat: () => e_exportFormat?.value || defaults.exportFormat,
         inputCompensation: () => e_inputCompensation.value || defaults.inputCompensation,
         lowFRExport: () => e_lowFRExport.value || defaults.lowFRExport,
         highFRExport: () => e_highFRExport.value || defaults.highFRExport,
@@ -975,12 +1013,70 @@ const worker = {
                 case 'exportTrace': {
                     const content = document.createElement('div'),
                         inner = document.createElement('div'),
-                        input = document.createElement('input');
+                        input = document.createElement('input'),
+                        toggleWrapper = document.createElement('div'),
+                        toggleLabel = document.createElement('label'),
+                        toggleButtons = document.createElement('div'),
+                        btnCsv = document.createElement('button'),
+                        btnTxt = document.createElement('button');
+
+                    const currentFmt = preferences.exportFormat();
+
                     inner.textContent = "Export file name";
-                    input.placeholder = "trace";
+
+                    input.id = 'exportFileNameInput';
+                    input.placeholder = `trace.${currentFmt}`;
                     input.type = 'text';
                     input.classList.add('sidebarSection');
-                    content.append(inner, input);
+
+                    toggleWrapper.classList.add('exportToggleWrapper');
+                    toggleLabel.textContent = "Default format:";
+                    toggleLabel.style.cursor = "pointer";
+
+                    toggleButtons.id = 'exportFormatTogglePopup';
+                    toggleButtons.classList.add('moveButtons', 'formatToggle');
+                    toggleButtons.setAttribute('role', 'group');
+                    toggleButtons.setAttribute('aria-label', 'Default Format');
+
+                    btnCsv.type = 'button';
+                    btnCsv.classList.add('standardButton');
+                    btnCsv.textContent = '.csv';
+                    btnCsv.dataset["format"] = 'csv';
+                    btnCsv.title = 'Export as .csv by default';
+
+                    btnTxt.type = 'button';
+                    btnTxt.classList.add('standardButton');
+                    btnTxt.textContent = '.txt';
+                    btnTxt.dataset["format"] = 'txt';
+                    btnTxt.title = 'Export as .txt by default';
+
+                    if (currentFmt === 'txt') {
+                        btnTxt.setAttribute('active', '');
+                    } else {
+                        btnCsv.setAttribute('active', '');
+                    }
+
+                    const onPopupToggleClick = (format) => {
+                        setExportFormat(format);
+                        if (input.value) {
+                            if (format === 'txt' && input.value.toLowerCase().endsWith('.csv')) {
+                                input.value = input.value.slice(0, -4) + '.txt';
+                            } else if (format === 'csv' && input.value.toLowerCase().endsWith('.txt')) {
+                                input.value = input.value.slice(0, -4) + '.csv';
+                            }
+                        }
+                    };
+
+                    btnCsv.addEventListener('click', () => onPopupToggleClick('csv'));
+                    btnTxt.addEventListener('click', () => onPopupToggleClick('txt'));
+                    toggleLabel.addEventListener('click', () => {
+                        onPopupToggleClick(preferences.exportFormat() === 'csv' ? 'txt' : 'csv');
+                    });
+
+                    toggleButtons.append(btnCsv, btnTxt);
+                    toggleWrapper.append(toggleLabel, toggleButtons);
+
+                    content.append(inner, input, toggleWrapper);
                     content.classList.add('exportBox');
                     content.serialise = () => input.value;
 
@@ -992,16 +1088,25 @@ const worker = {
                             }
                         ]}).then((r) => {
                         if (r !== false) {
+                            let filename = (typeof r === 'string' ? r : input.value)?.trim() || "";
+                            const defaultExt = preferences.exportFormat() || "csv";
+
+                            if (!filename || filename === '.csv' || filename === '.txt') {
+                                filename = `trace.${defaultExt}`;
+                            } else if (!/\.(csv|txt)$/i.test(filename)) {
+                                filename += `.${defaultExt}`;
+                            }
+
+                            const isTxt = filename.toLowerCase().endsWith('.txt');
                             const a = document.createElement("a");
                             const url = URL.createObjectURL(new Blob([data["export"]], {
-                                /** @export */ type: "text/csv;charset=utf-8"
+                                /** @export */ type: isTxt ? "text/plain;charset=utf-8" : "text/csv;charset=utf-8"
                             }));
                             a.href = url;
                             a.classList.add('hidden');
                             document.body.appendChild(a);
 
-                            if (!(r?.endsWith(".csv")) && (r?.length > 0)) r += ".csv";
-                            a.download = r || "trace.csv";
+                            a.download = filename;
                             a.click();
 
                             setTimeout(() => {
@@ -1456,6 +1561,23 @@ initImageEdit(image, imageQueue, global_canvas);
 
 // Initialise the page
 resetToDefault();
+
+try {
+    const savedFormat = window.localStorage.getItem('exportFormat');
+    if (savedFormat === 'csv' || savedFormat === 'txt') {
+        setExportFormat(savedFormat, false);
+    }
+} catch {}
+
+document.getElementById('exportFormatToggle')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-format]');
+    if (btn?.dataset?.["format"]) {
+        setExportFormat(btn.dataset["format"]);
+    }
+});
+document.querySelector('[for="exportFormat"]')?.addEventListener('click', () => {
+    toggleExportFormat();
+});
 
 try {
     const savedShowEstimated = window.localStorage.getItem('showEstimatedValues');

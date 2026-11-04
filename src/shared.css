@@ -5,6 +5,9 @@
     --quaternary: #3d3e44;
     --text-primary: #dfdfdf;
     --disabled: #4d4d4d;
+    --highlight: #b396e4;
+    --highlight-shadow: rgba(179, 150, 228, 0.45);
+    --highlight-fill: rgba(179, 150, 228, 0.12);
 
     --radius-smaller: 5px;
     --radius: 10px;
@@ -25,6 +28,9 @@ html.theme-light {
     --quaternary: #ddd;
     --text-primary: #202020;
     --disabled: #b9b9b9;
+    --highlight: #855cd6;
+    --highlight-shadow: rgba(133, 92, 214, 0.35);
+    --highlight-fill: rgba(133, 92, 214, 0.12);
 }
 
 /* Solarized themes by Ethan Schoonover */
@@ -37,6 +43,9 @@ html.theme-solarized-dark {
     --quaternary: #0e687e;/* derived */
     --text-primary: #eee8d5;/* base2 */
     --disabled: #586e75;/* base01 */
+    --highlight: #268bd2;/* base blue */
+    --highlight-shadow: rgba(38, 139, 210, 0.4);
+    --highlight-fill: rgba(38, 139, 210, 0.12);
 }
 
 html.theme-solarized-light {
@@ -46,6 +55,9 @@ html.theme-solarized-light {
     --quaternary: #bcb197;/* derived */
     --text-primary: #073642;/* base02 */
     --disabled: #839496;/* base0 */
+    --highlight: #268bd2;/* base blue */
+    --highlight-shadow: rgba(38, 139, 210, 0.35);
+    --highlight-fill: rgba(38, 139, 210, 0.12);
 }
 
 /* open-sans-latin-400-normal */

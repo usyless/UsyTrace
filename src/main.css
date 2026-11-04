@@ -157,6 +157,27 @@ body {
     padding: var(--spacing);
 }
 
+.formatToggle {
+    display: flex;
+    width: 100%;
+    column-gap: var(--spacing);
+}
+
+.formatToggle button {
+    flex-grow: 1;
+    padding: var(--spacing);
+    font-size: 0.9em;
+    cursor: pointer;
+}
+
+.formatToggle button[active] {
+    background-color: var(--quaternary);
+    outline: 2px solid var(--highlight, #b396e4);
+    color: var(--text-primary);
+    box-shadow: 0 0 6px var(--highlight-shadow, rgba(179, 150, 228, 0.45));
+    font-weight: 700;
+}
+
 input[type="number"] {
     width: 100%;
     text-align: left;
@@ -430,9 +451,9 @@ input[type="number"]:focus-visible, select:focus-visible {
 
     button[active] {
         background-color: var(--quaternary);
-        outline: 2px solid var(--overlay-x, #00e676);
+        outline: 2px solid var(--highlight, #b396e4);
         color: var(--text-primary);
-        box-shadow: 0 0 6px rgba(0, 230, 118, 0.45);
+        box-shadow: 0 0 6px var(--highlight-shadow, rgba(179, 150, 228, 0.45));
         font-weight: 700;
     }
 
@@ -461,8 +482,8 @@ input[type="number"]:focus-visible, select:focus-visible {
     }
 
     .transformQuad {
-        fill: rgba(0, 230, 118, 0.1);
-        stroke: var(--overlay-x, #00e676);
+        fill: var(--highlight-fill, rgba(179, 150, 228, 0.12));
+        stroke: var(--highlight, #b396e4);
         stroke-width: 2px;
         vector-effect: non-scaling-stroke;
         pointer-events: none;
@@ -474,7 +495,7 @@ input[type="number"]:focus-visible, select:focus-visible {
     }
 
     .transformGridLine {
-        stroke: var(--overlay-x, #00e676);
+        stroke: var(--highlight, #b396e4);
         stroke-width: 1px;
         stroke-opacity: 0.55;
         stroke-dasharray: 4 3;
@@ -498,14 +519,14 @@ input[type="number"]:focus-visible, select:focus-visible {
 
     .transformHandleCore {
         fill: var(--primary, #121313);
-        stroke: var(--overlay-x, #00e676);
+        stroke: var(--highlight, #b396e4);
         stroke-width: 2.5px;
         vector-effect: non-scaling-stroke;
     }
 
     .transformHandle:hover .transformHandleCore,
     .transformHandle.dragging .transformHandleCore {
-        fill: var(--overlay-x, #00e676);
+        fill: var(--highlight, #b396e4);
         stroke: #ffffff;
     }
 
@@ -513,7 +534,7 @@ input[type="number"]:focus-visible, select:focus-visible {
         font-family: 'Open Sans', system-ui, sans-serif;
         font-size: 13px;
         font-weight: 700;
-        fill: var(--overlay-x, #00e676);
+        fill: var(--highlight, #b396e4);
         paint-order: stroke fill;
         stroke: rgba(0, 0, 0, 0.95);
         stroke-width: 3px;
@@ -535,6 +556,20 @@ input[type="number"]:focus-visible, select:focus-visible {
     justify-content: center;
     align-items: center;
     row-gap: var(--spacing-largest);
+    min-width: 240px;
+}
+
+.exportToggleWrapper {
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--spacing);
+    width: 100%;
+    align-items: stretch;
+}
+
+.exportToggleWrapper > label {
+    font-size: 0.9em;
+    cursor: pointer;
 }
 
 input[type="text"] {

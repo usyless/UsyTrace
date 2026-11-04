@@ -99,7 +99,7 @@ const tutorialSteps = [
         blocks: [
             {
                 heading: 'Export settings',
-                body: 'Points Per Octave sets the resolution of the exported data, Delimitation picks tab or space between columns, and the frequency range limits what gets written out.'
+                body: 'Points Per Octave sets the resolution of the exported data, Delimitation picks tab or space between columns, Default Format switches between .csv and .txt, and the frequency range limits what gets written out.'
             },
             {
                 heading: 'Export Compensation',
