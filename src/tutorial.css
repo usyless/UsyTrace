@@ -34,6 +34,7 @@
     row-gap: var(--spacing-largest);
     max-width: min(34em, 100%);
     max-height: 100%;
+    padding: var(--spacing);
     overflow-y: auto;
     animation: tutorial-welcome-in 420ms var(--tutorial-ease) both;
 }
@@ -62,6 +63,7 @@
     width: 100%;
     max-width: 26em;
     margin-top: var(--spacing-larger);
+    column-gap: var(--spacing-larger);
 }
 
 @keyframes tutorial-welcome-in {
@@ -213,6 +215,8 @@
 }
 
 #tutorial-tooltip button:focus-visible, #tutorial-overlay button:focus-visible {
+    position: relative;
+    z-index: 1;
     outline: 2px solid var(--text-primary);
     outline-offset: 2px;
 }
