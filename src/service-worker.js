@@ -15,16 +15,6 @@ const contentToCache = [
 
     './assets/fonts/open-sans-latin-400-normal.woff2',
     './assets/fonts/open-sans-latin-700-normal.woff2',
-
-    './tesseract/tesseract.min.js',
-    './tesseract/tesseract-core.wasm.js',
-    './tesseract/tesseract-core-lstm.wasm.js',
-    './tesseract/tesseract-core-simd.wasm.js',
-    './tesseract/tesseract-core-simd-lstm.wasm.js',
-    './tesseract/tesseract-core-relaxedsimd.wasm.js',
-    './tesseract/tesseract-core-relaxedsimd-lstm.wasm.js',
-    './tesseract/worker.min.js',
-    './tesseract/eng.traineddata.gz',
 ].map((c) => `${c}?version=${cacheName}`);
 
 self.addEventListener('install', (e) => {
@@ -51,7 +41,19 @@ self.addEventListener('fetch', (e) => {
     if (!(req.url.startsWith('http:') || req.url.startsWith('https:'))) return;
 
     e.respondWith((async () => {
-        return (await caches.match(req, {ignoreSearch: true})) ?? (await fetch(req));
+        let r = await caches.match(req, {ignoreSearch: true});
+        if (!r) {
+            r = await fetch(req);
+            if (req.method === 'GET' && r.status === 200) {
+                try {
+                    const cache = await caches.open(cacheName);
+                    await cache.put(req, r.clone());
+                } catch (err) {
+                    console.warn('Failed to cache resource:', req.url, err);
+                }
+            }
+        }
+        return r;
     })());
 });
 
