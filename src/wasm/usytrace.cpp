@@ -27,12 +27,16 @@ enum class delim_t : std::uint8_t {
 struct ExportData {
     delim_t delim;
     Compensation compensation;
+    std::span<const CompensationTools::Point> customCompensation;
+    double compensationTilt;
     double PPOStep, logMinFR, logMaxFR, logFRBottomValue, SPLRatio, FRRatio, SPLBottomValue, SPLBottomPixel, FRBottomPixel;
 
     constexpr ExportData(
         const int PPO,
         const delim_t delim,
         const Compensation compensation,
+        const std::span<const CompensationTools::Point> customCompensation,
+        const double compensationTilt,
         const double lowFRExport,
         const double highFRExport,
         const double SPLTopValue,
@@ -46,6 +50,8 @@ struct ExportData {
     ) noexcept
         : delim(delim),
           compensation(compensation),
+          customCompensation(customCompensation),
+          compensationTilt(compensationTilt),
           PPOStep(log10(pow(2, 1.0 / PPO))),
           logMinFR(log10(lowFRExport)),
           logMaxFR(log10(highFRExport)),
@@ -363,7 +369,11 @@ struct Image {
     }
 
     void exportTraceLoop(const ExportData& exportData, ExportString& str, auto& interp) const {
-        auto comp = CompensationTools::getCompensation(exportData.compensation);
+        auto comp = CompensationTools::getCompensation(
+            exportData.compensation,
+            exportData.customCompensation,
+            exportData.compensationTilt
+        );
         const auto PPOStep = exportData.PPOStep, logMaxFR = exportData.logMaxFR;
         for (auto v = exportData.logMinFR; ; v += PPOStep) {
             const auto freq = pow(10, v);
@@ -513,11 +523,19 @@ extern "C" {
         return ReturnedString::make(currentImage->offsetTrace(direction, magnitude));
     }
 
+    static std::vector<CompensationTools::Point> customCompensationTarget{};
+
     // Exporting
+    EMSCRIPTEN_KEEPALIVE double* allocCustomCompensation(const std::size_t pointCount) {
+        customCompensationTarget.resize(pointCount);
+        return pointCount ? reinterpret_cast<double*>(customCompensationTarget.data()) : nullptr;
+    }
+
     EMSCRIPTEN_KEEPALIVE void* exportTrace(
         const int PPO,
         const delim_t delim,
         const int compensation,
+        const double compensationTilt,
         const double lowFRExport,
         const double highFRExport,
         const double SPLTopValue,
@@ -533,6 +551,8 @@ extern "C" {
             PPO,
             delim,
             CompensationTools::fromInt(compensation),
+            customCompensationTarget,
+            compensationTilt,
             lowFRExport,
             highFRExport,
             SPLTopValue,

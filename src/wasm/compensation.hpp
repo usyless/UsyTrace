@@ -3,7 +3,6 @@
 #include <cstddef>
 #include <cmath>
 #include <cstdint>
-#include <iterator>
 #include <span>
 
 enum class Compensation : std::uint8_t {
@@ -11,7 +10,8 @@ enum class Compensation : std::uint8_t {
     BK5128 = 1,
     KEMAR_DF_KB006x = 2,
     KEMAR_DF_KB50xx_RA0402 = 3,
-    KEMAR_DF_KB50xx_RA0045 = 4
+    KEMAR_DF_KB50xx_RA0045 = 4,
+    Custom = 255
 };
 
 namespace CompensationTools {
@@ -20,41 +20,43 @@ namespace CompensationTools {
         double gain;
     };
 
-    // Inferred 5128 diffuse-field target with a -1 dB/octave tilt. This is not
-    // official B&K data. Points are reduced to a maximum interpolation error of
-    // 0.05 dB and interpolated on a logarithmic frequency axis.
+    static_assert(sizeof(Point) == 2 * sizeof(double), "Point must be tightly packed as two doubles");
+
+    // Inferred 5128 diffuse-field target (untilted). This is not official B&K
+    // data. Points are reduced to a maximum interpolation error of 0.05 dB and
+    // interpolated on a logarithmic frequency axis.
     static constexpr Point BK5128_TARGET[] = {
-        {20, -3.544599}, {60.804018, -3.462181}, {69.242925, -3.51586},
-        {70.250086, -3.462504}, {111.515061, -3.407236}, {113.137085, -3.352291},
-        {118.146092, -3.407236}, {195.848567, -3.132511}, {236.292183, -2.936728},
-        {261.426473, -2.747896}, {265.229008, -2.802841}, {273.000811, -2.692951},
-        {302.03978, -2.58306}, {348.962474, -2.297395}, {386.08145, -1.980935},
-        {414.988657, -1.868775}, {493.507464, -1.319324}, {586.882588, -0.607094},
-        {718.375711, -0.000643}, {728.824726, -0.031007}, {783.394268, 0.15662},
-        {794.789, 0.109247}, {958.916529, 0.340304}, {1060.916032, 0.756344},
-        {1261.648894, 1.953812}, {1317.506863, 2.171836}, {1522.185107, 3.241115},
-        {1684.099226, 4.255137}, {1890.337467, 5.663654}, {2061.427625, 6.948496},
-        {2248.002765, 8.414322}, {2597.236057, 11.204014}, {2751.67575, 12.130531},
-        {2873.502844, 12.554302}, {3000.723683, 12.664192}, {3088.651599, 12.609247},
-        {3272.31238, 12.255533}, {3891.457165, 10.77062}, {4243.66413, 10.191665},
-        {4763.351932, 9.670668}, {5194.472115, 9.449907}, {5664.612008, 9.049633},
-        {6177.303198, 8.131225}, {6450.795775, 7.8565}, {6736.396904, 7.911445},
-        {6933.7884, 8.051255}, {7561.349867, 8.729193}, {7782.91433, 8.872984},
-        {8010.971128, 8.900456}, {8127.493386, 8.798498}, {8245.7105, 8.653203},
-        {8365.647121, 8.352991}, {8487.32826, 7.910315}, {8610.779292, 7.322344},
-        {8992.011061, 5.181935}, {9122.802874, 4.582257}, {9255.497097, 4.13099},
-        {9390.121402, 3.900456}, {9526.703863, 3.854672}, {9665.272962, 4.06247},
-        {10240, 5.676468}, {10388.94423, 5.909449}, {10540.054903, 5.875923},
-        {10693.363532, 5.595695}, {10848.902086, 5.10524}, {11166.799182, 3.824135},
-        {11494.011375, 2.73467}, {11661.19562, 2.374145}, {12002.894734, 1.879364},
-        {12177.480858, 1.709535}, {12534.308283, 1.565291}, {13279.63704, 1.577834},
-        {13668.760107, 1.456789}, {13867.576801, 1.226797}, {14069.28535, 0.86133},
-        {14481.546879, -0.09266}, {14692.185828, -0.492649}, {14905.888592, -0.722309},
-        {15122.699734, -0.687456}, {15342.664467, -0.50614}, {15792.238852, 0.065121},
-        {16021.942256, 0.243947}, {16254.986772, 0.189946}, {16491.420999, -0.029666},
-        {16731.294241, -0.384585}, {16974.65652, -0.792899}, {17472.051922, -1.771362},
-        {17726.188769, -2.159144}, {17984.022122, -2.458511}, {18245.605748, -2.610533},
-        {20186.382308, -2.555588}
+        {20, -9.188455}, {60.804018, -7.501871}, {69.242925, -7.36805},
+        {70.250086, -7.29386}, {111.515061, -6.571926}, {113.137085, -6.496147},
+        {118.146092, -6.488592}, {195.848567, -5.484701}, {236.292183, -5.018084},
+        {261.426473, -4.683419}, {265.229008, -4.717531}, {273.000811, -4.565974},
+        {302.03978, -4.31025}, {348.962474, -3.816251}, {386.08145, -3.353958},
+        {414.988657, -3.137631}, {493.507464, -2.33818}, {586.882588, -1.37595},
+        {718.375711, -0.477833}, {728.824726, -0.487363}, {783.394268, -0.19557},
+        {794.789, -0.222109}, {958.916529, 0.279781}, {1060.916032, 0.841654},
+        {1261.648894, 2.289122}, {1317.506863, 2.569646}, {1522.185107, 3.847259},
+        {1684.099226, 5.007114}, {1890.337467, 6.582298}, {2061.427625, 7.99214},
+        {2248.002765, 9.582966}, {2597.236057, 12.580991}, {2751.67575, 13.590841},
+        {2873.502844, 14.077112}, {3000.723683, 14.249502}, {3088.651599, 14.236224},
+        {3272.31238, 13.965843}, {3891.457165, 12.73093}, {4243.66413, 12.276975},
+        {4763.351932, 11.922645}, {5194.472115, 11.826884}, {5664.612008, 11.55161},
+        {6177.303198, 10.758202}, {6450.795775, 10.545977}, {6736.396904, 10.663422},
+        {6933.7884, 10.844899}, {7561.349867, 11.647837}, {7782.91433, 11.833294},
+        {8010.971128, 11.902433}, {8127.493386, 11.821308}, {8245.7105, 11.696847},
+        {8365.647121, 11.417468}, {8487.32826, 10.995625}, {8610.779292, 10.428488},
+        {8992.011061, 8.350579}, {9122.802874, 7.771734}, {9255.497097, 7.3413},
+        {9390.121402, 7.1316}, {9526.703863, 7.106649}, {9665.272962, 7.33528},
+        {10240, 9.032612}, {10388.94423, 9.286426}, {10540.054903, 9.273733},
+        {10693.363532, 9.014339}, {10848.902086, 8.544717}, {11166.799182, 7.305279},
+        {11494.011375, 6.25748}, {11661.19562, 5.917789}, {12002.894734, 5.464674},
+        {12177.480858, 5.315679}, {12534.308283, 5.213101}, {13279.63704, 5.308978},
+        {13668.760107, 5.229599}, {13867.576801, 5.020441}, {14069.28535, 4.675807},
+        {14481.546879, 3.763484}, {14692.185828, 3.384328}, {14905.888592, 3.175501},
+        {15122.699734, 3.231188}, {15342.664467, 3.433337}, {15792.238852, 4.046265},
+        {16021.942256, 4.245924}, {16254.986772, 4.212756}, {16491.420999, 4.013978},
+        {16731.294241, 3.679892}, {16974.65652, 3.292411}, {17472.051922, 2.355615},
+        {17726.188769, 1.988666}, {17984.022122, 1.710133}, {18245.605748, 1.578944},
+        {20186.382308, 1.779722}
     };
 
     // KEMAR DF (KB006x) target, reduced to a maximum interpolation error of
@@ -191,6 +193,8 @@ namespace CompensationTools {
                 return Compensation::KEMAR_DF_KB50xx_RA0402;
             case static_cast<int>(Compensation::KEMAR_DF_KB50xx_RA0045):
                 return Compensation::KEMAR_DF_KB50xx_RA0045;
+            case static_cast<int>(Compensation::Custom):
+                return Compensation::Custom;
             default:
                 return Compensation::None;
         }
@@ -207,17 +211,26 @@ namespace CompensationTools {
             case Compensation::KEMAR_DF_KB50xx_RA0045:
                 return KEMAR_DF_KB50xx_RA0045_TARGET;
             case Compensation::None:
+            case Compensation::Custom:
             default:
                 return {};
         }
     }
 
-    inline auto getCompensation(const Compensation comp) noexcept {
-        return [target = getTarget(comp), pos = std::size_t{0}](const double frequency, const double spl) mutable noexcept -> double {
+    inline auto getCompensation(
+        const Compensation comp,
+        const std::span<const Point> customTarget = {},
+        const double tiltDbPerOct = 0.0
+    ) noexcept {
+        const auto target = (comp == Compensation::Custom) ? customTarget : getTarget(comp);
+        const auto tilt = std::isfinite(tiltDbPerOct) ? tiltDbPerOct : 0.0;
+        return [target, tilt, pos = std::size_t{0}](const double frequency, const double spl) mutable noexcept -> double {
             if (target.empty() || !std::isfinite(frequency) || frequency <= 0) return spl;
-            if (frequency <= target.front().frequency) return spl + target.front().gain;
-            if (frequency >= target.back().frequency) return spl + target.back().gain;
+            const auto tiltOffset = (tilt != 0.0) ? (tilt * std::log2(frequency / 1000.0)) : 0.0;
+            if (frequency <= target.front().frequency) return spl + target.front().gain + tiltOffset;
+            if (frequency >= target.back().frequency) return spl + target.back().gain + tiltOffset;
 
+            if (frequency < target[pos].frequency) pos = 0;
             const auto lastIdx = target.size() - 1;
             while ((pos < (lastIdx - 1)) && (frequency > target[pos + 1].frequency)) {
                 ++pos;
@@ -226,11 +239,17 @@ namespace CompensationTools {
             const auto& lower = target[pos];
             const auto& upper = target[pos + 1];
             const auto ratio = std::log(frequency / lower.frequency) / std::log(upper.frequency / lower.frequency);
-            return spl + lower.gain + (upper.gain - lower.gain) * ratio;
+            return spl + lower.gain + (upper.gain - lower.gain) * ratio + tiltOffset;
         };
     }
 
-    inline double apply(const Compensation comp, const double frequency, const double spl) noexcept {
-        return getCompensation(comp)(frequency, spl);
+    inline double apply(
+        const Compensation comp,
+        const double frequency,
+        const double spl,
+        const std::span<const Point> customTarget = {},
+        const double tiltDbPerOct = 0.0
+    ) noexcept {
+        return getCompensation(comp, customTarget, tiltDbPerOct)(frequency, spl);
     }
 }

@@ -2,7 +2,7 @@
 
 import { createPopup, clearPopups, currentOk } from "./popups.js";
 import { state } from "./state.js";
-import { INPUT_COMPENSATION } from "./compensation.js";
+import { INPUT_COMPENSATION, parseCompensationTarget } from "./compensation.js";
 import { initImageEdit } from "./edit.js";
 
 /** @type {Promise<tesseract_object>} */
@@ -45,6 +45,7 @@ const defaults = {
     /** @export */ delimitation: "tab",
     /** @export */ exportFormat: "csv",
     /** @export */ inputCompensation: INPUT_COMPENSATION.NONE,
+    /** @export */ compensationTilt: 0,
     /** @export */ lowFRExport: 20,
     /** @export */ highFRExport: 20000,
 
@@ -100,6 +101,7 @@ function resetToDefault() {
         else elem.value = defaults[val];
     }
     setExportFormat(defaults.exportFormat);
+    resetCustomCompensation?.();
     ocrDebug?.update?.();
 }
 
@@ -634,6 +636,7 @@ const preferences = (() => {
     const e_delimitation = document.getElementById('delimitation');
     const e_exportFormat = document.getElementById('exportFormat');
     const e_inputCompensation = document.getElementById('inputCompensation');
+    const e_compensationTilt = document.getElementById('compensationTilt');
     const e_lowFRExport = document.getElementById('lowFRExport');
     const e_highFRExport = document.getElementById('highFRExport');
 
@@ -655,10 +658,62 @@ const preferences = (() => {
         delimitation: () => e_delimitation.value || defaults.delimitation,
         exportFormat: () => e_exportFormat?.value || defaults.exportFormat,
         inputCompensation: () => e_inputCompensation.value || defaults.inputCompensation,
+        compensationTilt: () => {
+            const val = parseFloat(e_compensationTilt?.value);
+            return Number.isFinite(val) ? val : defaults.compensationTilt;
+        },
         lowFRExport: () => e_lowFRExport.value || defaults.lowFRExport,
         highFRExport: () => e_highFRExport.value || defaults.highFRExport,
     };
 })();
+
+let customCompensationData = new Float64Array(0);
+const updateCustomCompensationUI = () => {
+    const container = document.getElementById('customCompensationContainer');
+    const select = document.getElementById('inputCompensation');
+    if (!container || !select) return;
+    const isCustom = parseInt(select.value, 10) === INPUT_COMPENSATION.CUSTOM;
+    container.classList.toggle('hidden', !isCustom);
+};
+const resetCustomCompensation = () => {
+    customCompensationData = new Float64Array(0);
+    const fileInput = document.getElementById('customCompensationFile');
+    const status = document.getElementById('customCompensationStatus');
+    if (fileInput) fileInput.value = '';
+    if (status) status.textContent = '';
+    updateCustomCompensationUI();
+};
+{
+    const select = document.getElementById('inputCompensation');
+    const fileInput = document.getElementById('customCompensationFile');
+    const status = document.getElementById('customCompensationStatus');
+    select?.addEventListener('change', updateCustomCompensationUI);
+    fileInput?.addEventListener('change', async () => {
+        const file = fileInput.files?.[0];
+        if (!file) {
+            customCompensationData = new Float64Array(0);
+            if (status) status.textContent = '';
+            return;
+        }
+        try {
+            const text = await file.text();
+            const parsed = parseCompensationTarget(text);
+            if (parsed.length < 4) {
+                customCompensationData = new Float64Array(0);
+                if (status) status.textContent = 'Invalid target file';
+                void createPopup('Could not parse compensation target. Expected a CSV/TXT file with at least 2 frequency,dB rows.');
+                return;
+            }
+            customCompensationData = parsed;
+            if (status) status.textContent = `Loaded ${file.name} (${parsed.length / 2} pts)`;
+        } catch {
+            customCompensationData = new Float64Array(0);
+            if (status) status.textContent = 'Failed to read file';
+            void createPopup('Failed to read custom compensation file.');
+        }
+    });
+    updateCustomCompensationUI();
+}
 
 const indefinitePopup = (message) => {
     createPopup(message).then(_ => indefinitePopup(message)).catch(_ => indefinitePopup(message));
@@ -1286,11 +1341,19 @@ const worker = {
         const hasNullOrEmpty = (obj) =>
             Object.values(obj).some(v => (v && typeof v === 'object') ? hasNullOrEmpty(v) : v == null || v === '');
 
+        const inputCompensation = preferences.inputCompensation();
+        if (parseInt(inputCompensation, 10) === INPUT_COMPENSATION.CUSTOM && customCompensationData.length < 4) {
+            void createPopup("Please upload a valid custom compensation CSV/TXT file");
+            return;
+        }
+
         const data = {
             /** @export */ type: 'exportTrace',
             /** @export */ PPO: preferences.PPO(),
             /** @export */ delim: preferences.delimitation(),
-            /** @export */ inputCompensation: preferences.inputCompensation(),
+            /** @export */ inputCompensation,
+            /** @export */ compensationTilt: preferences.compensationTilt(),
+            /** @export */ customCompensation: customCompensationData,
             /** @export */ lowFR: preferences.lowFRExport(),
             /** @export */ highFR: preferences.highFRExport(),
             /** @export */ SPL: {

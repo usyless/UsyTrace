@@ -36,6 +36,7 @@ Module['onRuntimeInitialized'] = () => {
         smooth: stringReturn(Module["_smoothTrace"]),
         clear: Module["_clear"],
         auto: stringReturn(Module["_autoTrace"]),
+        allocCustomCompensation: Module["_allocCustomCompensation"],
         export: stringReturn(Module["_exportTrace"]),
         snap: Module["_snap"],
         pixelColour: Module["_getPixelColour"],
@@ -96,10 +97,22 @@ Module['onRuntimeInitialized'] = () => {
         /** @export */ smoothTrace: (data) => defaultTraceResponse(data, api.smooth()),
 
         /** @export */ exportTrace: (data) => {
+            const customTarget = data["customCompensation"];
+            if (customTarget && customTarget.length >= 2) {
+                const pointCount = Math.floor(customTarget.length / 2);
+                const ptr = api.allocCustomCompensation(pointCount);
+                if (ptr) {
+                    new Float64Array(HEAPU8.buffer, ptr, pointCount * 2).set(customTarget.subarray ? customTarget.subarray(0, pointCount * 2) : customTarget.slice(0, pointCount * 2));
+                }
+            } else {
+                api.allocCustomCompensation(0);
+            }
+            const tilt = parseFloat(data["compensationTilt"]);
             data["export"] = api.export(
                 parseInt(data["PPO"], 10),
                 data["delim"] === "tab" ? 1 : 0,
                 parseInt(data["inputCompensation"], 10),
+                Number.isFinite(tilt) ? tilt : 0,
                 parseFloat(data["lowFR"]),
                 parseFloat(data["highFR"]),
                 parseFloat(data["SPL"]["top"]),
