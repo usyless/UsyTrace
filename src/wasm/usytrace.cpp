@@ -393,6 +393,15 @@ struct Image {
                 case Compensation::BK5128:
                     exportTraceLoop<Compensation::BK5128>(exportData, str, interp);
                     break;
+                case Compensation::KEMAR_DF_KB006x:
+                    exportTraceLoop<Compensation::KEMAR_DF_KB006x>(exportData, str, interp);
+                    break;
+                case Compensation::KEMAR_DF_KB50xx_RA0402:
+                    exportTraceLoop<Compensation::KEMAR_DF_KB50xx_RA0402>(exportData, str, interp);
+                    break;
+                case Compensation::KEMAR_DF_KB50xx_RA0045:
+                    exportTraceLoop<Compensation::KEMAR_DF_KB50xx_RA0045>(exportData, str, interp);
+                    break;
                 case Compensation::None:
                 default:
                     exportTraceLoop<Compensation::None>(exportData, str, interp);
