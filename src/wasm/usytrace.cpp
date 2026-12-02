@@ -362,9 +362,8 @@ struct Image {
         return traceHistory.add(traceHistory.getLatest().offsetTrace(direction, magnitude)).toSVG();
     }
 
-    template <Compensation Comp>
     void exportTraceLoop(const ExportData& exportData, ExportString& str, auto& interp) const {
-        auto comp = CompensationTools::getCompensation<Comp>();
+        auto comp = CompensationTools::getCompensation(exportData.compensation);
         const auto PPOStep = exportData.PPOStep, logMaxFR = exportData.logMaxFR;
         for (auto v = exportData.logMinFR; ; v += PPOStep) {
             const auto freq = pow(10, v);
@@ -389,24 +388,7 @@ struct Image {
 
         if (!FRxSPL.empty()) {
             auto interp = contiguousLinearInterpolation(FRxSPL);
-            switch (exportData.compensation) {
-                case Compensation::BK5128:
-                    exportTraceLoop<Compensation::BK5128>(exportData, str, interp);
-                    break;
-                case Compensation::KEMAR_DF_KB006x:
-                    exportTraceLoop<Compensation::KEMAR_DF_KB006x>(exportData, str, interp);
-                    break;
-                case Compensation::KEMAR_DF_KB50xx_RA0402:
-                    exportTraceLoop<Compensation::KEMAR_DF_KB50xx_RA0402>(exportData, str, interp);
-                    break;
-                case Compensation::KEMAR_DF_KB50xx_RA0045:
-                    exportTraceLoop<Compensation::KEMAR_DF_KB50xx_RA0045>(exportData, str, interp);
-                    break;
-                case Compensation::None:
-                default:
-                    exportTraceLoop<Compensation::None>(exportData, str, interp);
-                    break;
-            }
+            exportTraceLoop(exportData, str, interp);
         }
 
         return std::move(str.data);

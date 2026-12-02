@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdint>
 #include <iterator>
+#include <span>
 
 enum class Compensation : std::uint8_t {
     None = 0,
@@ -195,61 +196,41 @@ namespace CompensationTools {
         }
     }
 
-    template <const auto& Target>
-    inline auto getTargetInterpolator() noexcept {
-        static constexpr auto firstF = Target[0].frequency;
-        static constexpr auto firstG = Target[0].gain;
-        static constexpr auto lastIdx = std::size(Target) - 1;
-        static constexpr auto lastF = Target[lastIdx].frequency;
-        static constexpr auto lastG = Target[lastIdx].gain;
-
-        return [pos = std::size_t{0}](const double frequency) mutable noexcept -> double {
-            if (!std::isfinite(frequency) || frequency <= 0) return 0;
-            if (frequency <= firstF) return firstG;
-            if (frequency >= lastF) return lastG;
-
-            while ((pos < (lastIdx - 1)) && (frequency > Target[pos + 1].frequency)) {
-                ++pos;
-            }
-
-            const auto& lower = Target[pos];
-            const auto& upper = Target[pos + 1];
-            const auto ratio = std::log(frequency / lower.frequency) / std::log(upper.frequency / lower.frequency);
-            return lower.gain + (upper.gain - lower.gain) * ratio;
-        };
-    }
-
-    inline double getBK5128(const double frequency) noexcept {
-        return getTargetInterpolator<BK5128_TARGET>()(frequency);
-    }
-
-    template <Compensation comp>
-    constexpr auto getCompensation() noexcept {
-        if constexpr (comp == Compensation::BK5128) {
-            return [interp = getTargetInterpolator<BK5128_TARGET>()](const double frequency, const double spl) mutable noexcept -> double {
-                return spl + interp(frequency);
-            };
-        } else if constexpr (comp == Compensation::KEMAR_DF_KB006x) {
-            return [interp = getTargetInterpolator<KEMAR_DF_KB006x_TARGET>()](const double frequency, const double spl) mutable noexcept -> double {
-                return spl + interp(frequency);
-            };
-        } else if constexpr (comp == Compensation::KEMAR_DF_KB50xx_RA0402) {
-            return [interp = getTargetInterpolator<KEMAR_DF_KB50xx_RA0402_TARGET>()](const double frequency, const double spl) mutable noexcept -> double {
-                return spl + interp(frequency);
-            };
-        } else if constexpr (comp == Compensation::KEMAR_DF_KB50xx_RA0045) {
-            return [interp = getTargetInterpolator<KEMAR_DF_KB50xx_RA0045_TARGET>()](const double frequency, const double spl) mutable noexcept -> double {
-                return spl + interp(frequency);
-            };
-        } else {
-            return [](const double, const double spl) noexcept -> double {
-                return spl;
-            };
+    constexpr std::span<const Point> getTarget(const Compensation comp) noexcept {
+        switch (comp) {
+            case Compensation::BK5128:
+                return BK5128_TARGET;
+            case Compensation::KEMAR_DF_KB006x:
+                return KEMAR_DF_KB006x_TARGET;
+            case Compensation::KEMAR_DF_KB50xx_RA0402:
+                return KEMAR_DF_KB50xx_RA0402_TARGET;
+            case Compensation::KEMAR_DF_KB50xx_RA0045:
+                return KEMAR_DF_KB50xx_RA0045_TARGET;
+            case Compensation::None:
+            default:
+                return {};
         }
     }
 
-    template <Compensation comp>
-    inline double apply(const double frequency, const double spl) noexcept {
-        return getCompensation<comp>()(frequency, spl);
+    inline auto getCompensation(const Compensation comp) noexcept {
+        return [target = getTarget(comp), pos = std::size_t{0}](const double frequency, const double spl) mutable noexcept -> double {
+            if (target.empty() || !std::isfinite(frequency) || frequency <= 0) return spl;
+            if (frequency <= target.front().frequency) return spl + target.front().gain;
+            if (frequency >= target.back().frequency) return spl + target.back().gain;
+
+            const auto lastIdx = target.size() - 1;
+            while ((pos < (lastIdx - 1)) && (frequency > target[pos + 1].frequency)) {
+                ++pos;
+            }
+
+            const auto& lower = target[pos];
+            const auto& upper = target[pos + 1];
+            const auto ratio = std::log(frequency / lower.frequency) / std::log(upper.frequency / lower.frequency);
+            return spl + lower.gain + (upper.gain - lower.gain) * ratio;
+        };
+    }
+
+    inline double apply(const Compensation comp, const double frequency, const double spl) noexcept {
+        return getCompensation(comp)(frequency, spl);
     }
 }
