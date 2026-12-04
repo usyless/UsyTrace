@@ -1736,7 +1736,8 @@ document.getElementById('fileInputButton').addEventListener('click', () => fileI
     const mobileLoadBtn = document.getElementById('mobileLoadBtn');
     const closeSidebarBtn = document.getElementById('closeSidebarBtn');
     const drawerBackdrop = document.getElementById('drawerBackdrop');
-    const isMobileViewport = () => window.matchMedia('(max-width: 820px)').matches;
+    const mobileMq = window.matchMedia('(max-width: 820px)');
+    const isMobileViewport = () => mobileMq.matches;
 
     const setSidebarOpen = (open) => {
         if (!sidebarEl) return;
@@ -1745,6 +1746,18 @@ document.getElementById('fileInputButton').addEventListener('click', () => fileI
             drawerBackdrop.classList.toggle('visible', open && isMobileViewport());
         }
     };
+
+    mobileMq.addEventListener('change', () => {
+        document.documentElement.classList.add('no-transitions');
+        if (!mobileMq.matches) setSidebarOpen(false);
+        void document.documentElement.offsetHeight;
+        updateSizeRatio();
+        lines.updateLineWidth();
+        glass.updateImage();
+        requestAnimationFrame(() => {
+            document.documentElement.classList.remove('no-transitions');
+        });
+    });
 
     mobileMenuBtn?.addEventListener('click', () => {
         setSidebarOpen(!sidebarEl.classList.contains('mobile-open'));
@@ -1881,11 +1894,17 @@ document.getElementById('fileInputButton').addEventListener('click', () => fileI
     });
 }
 
-window.addEventListener('resize', () => {
+const syncOverlayScale = () => {
     updateSizeRatio();
     lines.updateLineWidth();
     glass.updateImage();
-});
+};
+
+window.addEventListener('resize', syncOverlayScale);
+
+if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncOverlayScale).observe(image);
+}
 
 { // Image click handling
     const callbacks = {

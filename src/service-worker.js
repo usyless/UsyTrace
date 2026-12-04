@@ -1,4 +1,4 @@
-const cacheName = 'v107';
+const cacheName = 'v108';
 
 const contentToCache = [
     './favicon.ico',

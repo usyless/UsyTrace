@@ -224,7 +224,7 @@ input[type="number"]:focus-visible, select:focus-visible {
     align-items: center;
     padding: var(--spacing-largest);
     margin-bottom: var(--image-queue-height);
-    transition: 0.3s;
+    transition: margin-bottom 0.3s ease;
 
     &:has(+ * button[active]) {
         margin-bottom: var(--image-queue-bar-height);
@@ -612,6 +612,10 @@ input[type="text"] {
     transition: 200ms ease-in-out !important;
 }
 
+.no-transitions, .no-transitions * {
+    transition: none !important;
+}
+
 @media (max-width: 820px) {
     #main {
         flex-direction: column;
@@ -717,6 +721,7 @@ input[type="text"] {
         height: auto;
         padding: var(--spacing);
         margin-bottom: 0 !important;
+        transition: none;
     }
 
     #defaultMainText {
