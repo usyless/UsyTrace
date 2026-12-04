@@ -1730,6 +1730,47 @@ image.addEventListener('dragstart',(e) => e.preventDefault());
 
 document.getElementById('fileInputButton').addEventListener('click', () => fileInput.click());
 
+{ // Mobile slide-over sidebar drawer
+    const sidebarEl = document.getElementById('sidebar');
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileLoadBtn = document.getElementById('mobileLoadBtn');
+    const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    const isMobileViewport = () => window.matchMedia('(max-width: 820px)').matches;
+
+    const setSidebarOpen = (open) => {
+        if (!sidebarEl) return;
+        sidebarEl.classList.toggle('mobile-open', open);
+        if (drawerBackdrop) {
+            drawerBackdrop.classList.toggle('hidden', !(open && isMobileViewport()));
+        }
+    };
+
+    mobileMenuBtn?.addEventListener('click', () => {
+        setSidebarOpen(!sidebarEl.classList.contains('mobile-open'));
+    });
+
+    closeSidebarBtn?.addEventListener('click', () => setSidebarOpen(false));
+    drawerBackdrop?.addEventListener('click', () => setSidebarOpen(false));
+    mobileLoadBtn?.addEventListener('click', () => fileInput.click());
+
+    for (const id of ['autoPath', 'selectPath', 'selectPoint', 'eraseRegion', 'fileInputButton']) {
+        document.getElementById(id)?.addEventListener('click', () => {
+            if (isMobileViewport()) setSidebarOpen(false);
+        });
+    }
+
+    window.addEventListener('resize', () => {
+        if (!isMobileViewport()) setSidebarOpen(false);
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isMobileViewport() && sidebarEl?.classList.contains('mobile-open')) {
+            setSidebarOpen(false);
+        }
+    });
+}
+
 { // Pasting file stuff
     document.addEventListener('paste', (e) => {
         e.preventDefault();

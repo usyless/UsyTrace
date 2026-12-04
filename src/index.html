@@ -43,10 +43,20 @@
                 This website will not function without JavaScript, please enable it to use the site.</h1>
         </div>
     </noscript>
+    <header id="mobileTopBar">
+        <button type="button" class="standardButton mobileBarBtn" id="mobileMenuBtn" aria-label="Open tools">☰ Tools</button>
+        <div class="mobileBrand">
+            <img src="./favicon.svg" alt="UsyTrace" draggable="false"/>
+            <span>UsyTrace</span>
+        </div>
+        <button type="button" class="standardButton mobileBarBtn" id="mobileLoadBtn" aria-label="Load image">Load</button>
+    </header>
+    <div id="drawerBackdrop" class="hidden"></div>
     <div id="sidebar">
         <div class="sidebarSection" id="title" title="UsyTrace">
             <img src="./favicon.svg" alt="UsyTrace" draggable="false" id="usytrace-logo">
             <h2 id="usytrace-text">UsyTrace</h2>
+            <button type="button" class="standardButton mobileOnly" id="closeSidebarBtn" title="Close tools" aria-label="Close tools">✕</button>
         </div>
         <button class="sidebarSection standardButton hidden" id="updateAvailable">
             <b>Update Available, click here to update.</b>
