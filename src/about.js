@@ -86,8 +86,16 @@ document.getElementById("about").addEventListener('click', () => {
     githubLink.href = 'https://github.com/usyless/UsyTrace/issues';
     githubLink.textContent = 'usyless';
     github.appendChild(githubLink);
+    const usygraph = document.createElement('div');
+    const usygraphLink = document.createElement('a');
+    usygraph.textContent = 'Companion Grapher: ';
+    usygraphLink.href = 'https://usyless.uk/graph/';
+    usygraphLink.target = '_blank';
+    usygraphLink.rel = 'noopener';
+    usygraphLink.textContent = 'UsyGraph';
+    usygraph.appendChild(usygraphLink);
 
-    innerWrapper.append(meText, lower, contact, discord, email, github, smallest);
+    innerWrapper.append(meText, lower, contact, discord, email, github, usygraph, smallest);
     wrapper.append(logoWrapper, innerWrapper);
 
     createPopup(wrapper, {listeners: [

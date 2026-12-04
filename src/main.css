@@ -146,6 +146,12 @@ body {
     border: var(--border-width) solid var(--primary);
 }
 
+a.sidebarSection.standardButton {
+    text-decoration: none;
+    color: var(--text);
+    text-align: center;
+}
+
 .moveButtons {
     display: flex;
     width: 100%;

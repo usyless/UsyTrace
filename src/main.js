@@ -1057,6 +1057,70 @@ const interpolateValue = (pixelTarget, sequence, isXAxis, isLog) => {
     return null;
 };
 
+const USYGRAPH_URL = 'https://usyless.uk/graph/';
+const USYGRAPH_PENDING_KEY = 'usygraph:pendingImport';
+
+function sendTraceToUsyGraph(name, text) {
+    const payload = {
+        "name": name,
+        "text": text
+    };
+    const reqId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+    const openWithPending = () => {
+        try {
+            const existingRaw = window.localStorage.getItem(USYGRAPH_PENDING_KEY);
+            const list = existingRaw ? JSON.parse(existingRaw) : [];
+            const arr = Array.isArray(list) ? list : [list];
+            arr.push(payload);
+            window.localStorage.setItem(USYGRAPH_PENDING_KEY, JSON.stringify(arr));
+        } catch (err) {
+            console.warn('Failed to stage trace for UsyGraph:', err);
+        }
+        window.open(USYGRAPH_URL, '_blank', 'noopener');
+    };
+
+    if (typeof BroadcastChannel === 'undefined') {
+        openWithPending();
+        return;
+    }
+
+    try {
+        const channel = new BroadcastChannel('usygraph-import');
+        let responded = false;
+        const timer = setTimeout(() => {
+            if (!responded) {
+                channel.close();
+                openWithPending();
+            }
+        }, 80);
+
+        channel.addEventListener('message', (e) => {
+            const msg = e.data;
+            if (!msg || msg["id"] !== reqId) return;
+            if (msg["type"] === 'pong' && !responded) {
+                responded = true;
+                clearTimeout(timer);
+                channel.postMessage({
+                    "type": 'import',
+                    "id": reqId,
+                    "name": name,
+                    "text": text
+                });
+                setTimeout(() => channel.close(), 500);
+            }
+        });
+
+        channel.postMessage({
+            "type": 'ping',
+            "id": reqId
+        });
+    } catch (err) {
+        console.warn('BroadcastChannel failed, falling back to new tab:', err);
+        openWithPending();
+    }
+}
+
 const worker = {
     worker: (() => {
         const w = new Worker("./usytrace.js", {type: 'module'});
@@ -1131,7 +1195,24 @@ const worker = {
                     toggleButtons.append(btnCsv, btnTxt);
                     toggleWrapper.append(toggleLabel, toggleButtons);
 
-                    content.append(inner, input, toggleWrapper);
+                    const btnUsyGraph = document.createElement('button');
+                    btnUsyGraph.type = 'button';
+                    btnUsyGraph.classList.add('standardButton');
+                    btnUsyGraph.textContent = 'Export to UsyGraph ↗';
+                    btnUsyGraph.title = 'Send this trace directly into UsyGraph (adds to an open tab or opens a new one)';
+                    btnUsyGraph.addEventListener('click', () => {
+                        let filename = input.value?.trim() || "";
+                        const defaultExt = preferences.exportFormat() || "csv";
+                        if (!filename || filename === '.csv' || filename === '.txt') {
+                            filename = `trace.${defaultExt}`;
+                        } else if (!/\.(csv|txt)$/i.test(filename)) {
+                            filename += `.${defaultExt}`;
+                        }
+                        sendTraceToUsyGraph(filename, data["export"]);
+                        clearPopups();
+                    });
+
+                    content.append(inner, input, toggleWrapper, btnUsyGraph);
                     content.classList.add('exportBox');
                     content.serialise = () => input.value;
 
