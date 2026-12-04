@@ -32,6 +32,12 @@ const switchToTheme = (theme) => {
     window.dispatchEvent(new CustomEvent('themeChange'));
 }
 
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if (!window.localStorage.getItem('theme')) {
+        switchToTheme('default');
+    }
+});
+
 const themeSwitchButton = document.getElementById('themeSwitch');
 themeSwitchButton.addEventListener('click', () => {
     const inner = document.createElement('div'),
