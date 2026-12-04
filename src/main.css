@@ -671,10 +671,14 @@ input[type="text"] {
         background: rgba(0, 0, 0, 0.5);
         backdrop-filter: blur(2px);
         z-index: 55;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
     }
 
-    #drawerBackdrop.hidden {
-        display: none;
+    #drawerBackdrop.visible {
+        opacity: 1;
+        pointer-events: auto;
     }
 
     #sidebar {
@@ -688,7 +692,7 @@ input[type="text"] {
         flex: none;
         z-index: 60;
         transform: translateX(-105%);
-        transition: transform 0.22s ease;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
     }
 
     #sidebar.mobile-open {
@@ -727,6 +731,7 @@ input[type="text"] {
         min-height: 0;
         max-height: none;
         margin-bottom: 0 !important;
+        overflow: hidden;
     }
 
     #imageQueueBar {
@@ -736,12 +741,19 @@ input[type="text"] {
 
     #imageQueueOuter {
         height: 104px;
-        min-height: 104px;
+        min-height: 0;
         max-height: 104px;
         padding: var(--spacing);
+        overflow-y: hidden;
+        transition: height 0.25s ease, max-height 0.25s ease, padding-top 0.25s ease, padding-bottom 0.25s ease, opacity 0.2s ease;
     }
 
     #imageQueueContainer:has(button[active]) #imageQueueOuter {
-        display: none;
+        height: 0;
+        max-height: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        opacity: 0;
+        pointer-events: none;
     }
 }

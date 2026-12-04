@@ -1742,7 +1742,7 @@ document.getElementById('fileInputButton').addEventListener('click', () => fileI
         if (!sidebarEl) return;
         sidebarEl.classList.toggle('mobile-open', open);
         if (drawerBackdrop) {
-            drawerBackdrop.classList.toggle('hidden', !(open && isMobileViewport()));
+            drawerBackdrop.classList.toggle('visible', open && isMobileViewport());
         }
     };
 
