@@ -4,6 +4,7 @@ import { createPopup, clearPopups, currentOk } from "./popups.js";
 import { state } from "./state.js";
 import { INPUT_COMPENSATION, parseCompensationTarget } from "./compensation.js";
 import { initImageEdit } from "./edit.js";
+import { openExportTraceModal } from "./export-ui.js";
 
 /** @type {Promise<tesseract_object>} */
 const tesseract_worker = new Promise(async (resolve, reject) => {
@@ -1121,6 +1122,34 @@ function sendTraceToUsyGraph(name, text) {
     }
 }
 
+let pendingExportPreviewResolve = null;
+
+function buildExportWorkerPayload(previewUpdate = false) {
+    return {
+        /** @export */ type: 'exportTrace',
+        /** @export */ previewUpdate,
+        /** @export */ PPO: preferences.PPO(),
+        /** @export */ delim: preferences.delimitation(),
+        /** @export */ inputCompensation: preferences.inputCompensation(),
+        /** @export */ compensationTilt: preferences.compensationTilt(),
+        /** @export */ customCompensation: customCompensationData,
+        /** @export */ lowFR: preferences.lowFRExport(),
+        /** @export */ highFR: preferences.highFRExport(),
+        /** @export */ SPL: {
+            /** @export */ top: preferences.SPLHigher(),
+            /** @export */ topPixel: lines.getPosition(lines.lines["yHigh"]),
+            /** @export */ bottom: preferences.SPLLower(),
+            /** @export */ bottomPixel: lines.getPosition(lines.lines["yLow"])
+        },
+        /** @export */ FR: {
+            /** @export */ top: preferences.FRHigher(),
+            /** @export */ topPixel: lines.getPosition(lines.lines["xHigh"]),
+            /** @export */ bottom: preferences.FRLower(),
+            /** @export */ bottomPixel: lines.getPosition(lines.lines["xLow"]),
+        }
+    };
+}
+
 const worker = {
     worker: (() => {
         const w = new Worker("./usytrace.js", {type: 'module'});
@@ -1130,130 +1159,61 @@ const worker = {
 
             switch (type) {
                 case 'exportTrace': {
-                    const content = document.createElement('div'),
-                        inner = document.createElement('div'),
-                        input = document.createElement('input'),
-                        toggleWrapper = document.createElement('div'),
-                        toggleLabel = document.createElement('label'),
-                        toggleButtons = document.createElement('div'),
-                        btnCsv = document.createElement('button'),
-                        btnTxt = document.createElement('button');
-
-                    const currentFmt = preferences.exportFormat();
-
-                    inner.textContent = "Export file name";
-
-                    input.id = 'exportFileNameInput';
-                    input.placeholder = `trace.${currentFmt}`;
-                    input.type = 'text';
-                    input.classList.add('sidebarSection');
-
-                    toggleWrapper.classList.add('exportToggleWrapper');
-                    toggleLabel.textContent = "Default format:";
-                    toggleLabel.style.cursor = "pointer";
-
-                    toggleButtons.id = 'exportFormatTogglePopup';
-                    toggleButtons.classList.add('moveButtons', 'formatToggle');
-                    toggleButtons.setAttribute('role', 'group');
-                    toggleButtons.setAttribute('aria-label', 'Default Format');
-
-                    btnCsv.type = 'button';
-                    btnCsv.classList.add('standardButton');
-                    btnCsv.textContent = '.csv';
-                    btnCsv.dataset["format"] = 'csv';
-                    btnCsv.title = 'Export as .csv by default';
-
-                    btnTxt.type = 'button';
-                    btnTxt.classList.add('standardButton');
-                    btnTxt.textContent = '.txt';
-                    btnTxt.dataset["format"] = 'txt';
-                    btnTxt.title = 'Export as .txt by default';
-
-                    if (currentFmt === 'txt') {
-                        btnTxt.setAttribute('active', '');
-                    } else {
-                        btnCsv.setAttribute('active', '');
+                    if (data["previewUpdate"]) {
+                        if (pendingExportPreviewResolve) {
+                            const res = pendingExportPreviewResolve;
+                            pendingExportPreviewResolve = null;
+                            res(data["export"]);
+                        }
+                        break;
                     }
 
-                    const onPopupToggleClick = (format) => {
-                        setExportFormat(format);
-                        if (input.value) {
-                            if (format === 'txt' && input.value.toLowerCase().endsWith('.csv')) {
-                                input.value = input.value.slice(0, -4) + '.txt';
-                            } else if (format === 'csv' && input.value.toLowerCase().endsWith('.txt')) {
-                                input.value = input.value.slice(0, -4) + '.csv';
+                    openExportTraceModal(data["export"], {
+                        getSettings: () => ({
+                            exportFormat: preferences.exportFormat(),
+                            PPO: parseInt(preferences.PPO(), 10) || defaults.PPO,
+                            delimitation: preferences.delimitation(),
+                            inputCompensation: parseInt(preferences.inputCompensation(), 10) || 0,
+                            compensationTilt: preferences.compensationTilt(),
+                            lowFRExport: parseFloat(preferences.lowFRExport()) || defaults.lowFRExport,
+                            highFRExport: parseFloat(preferences.highFRExport()) || defaults.highFRExport,
+                            hasCustomComp: customCompensationData.length >= 4
+                        }),
+                        applySettings: (partial) => {
+                            if (partial['exportFormat'] !== undefined) {
+                                setExportFormat(String(partial['exportFormat']));
                             }
-                        }
-                    };
-
-                    btnCsv.addEventListener('click', () => onPopupToggleClick('csv'));
-                    btnTxt.addEventListener('click', () => onPopupToggleClick('txt'));
-                    toggleLabel.addEventListener('click', () => {
-                        onPopupToggleClick(preferences.exportFormat() === 'csv' ? 'txt' : 'csv');
-                    });
-
-                    toggleButtons.append(btnCsv, btnTxt);
-                    toggleWrapper.append(toggleLabel, toggleButtons);
-
-                    const btnUsyGraph = document.createElement('button');
-                    btnUsyGraph.type = 'button';
-                    btnUsyGraph.classList.add('standardButton');
-                    btnUsyGraph.textContent = 'Export to UsyGraph ↗';
-                    btnUsyGraph.title = 'Send this trace directly into UsyGraph (adds to an open tab or opens a new one)';
-                    btnUsyGraph.addEventListener('click', () => {
-                        let filename = input.value?.trim() || "";
-                        const defaultExt = preferences.exportFormat() || "csv";
-                        if (!filename || filename === '.csv' || filename === '.txt') {
-                            filename = `trace.${defaultExt}`;
-                        } else if (!/\.(csv|txt)$/i.test(filename)) {
-                            filename += `.${defaultExt}`;
-                        }
-                        sendTraceToUsyGraph(filename, data["export"]);
-                        clearPopups();
-                    });
-
-                    content.append(inner, input, toggleWrapper, btnUsyGraph);
-                    content.classList.add('exportBox');
-                    content.serialise = () => input.value;
-
-                    createPopup(content, {buttons: "Save Trace", listeners: [
-                            {
-                                target: document, type: 'keydown', listener: (e) => {
-                                    if (e.key.toLowerCase() === 'enter') currentOk.click();
+                            const map = {
+                                'PPO': 'PPO',
+                                'delimitation': 'delimitation',
+                                'inputCompensation': 'inputCompensation',
+                                'compensationTilt': 'compensationTilt',
+                                'lowFRExport': 'lowFRExport',
+                                'highFRExport': 'highFRExport'
+                            };
+                            for (const key of Object.keys(map)) {
+                                if (partial[key] === undefined) continue;
+                                const el = document.getElementById(map[key]);
+                                if (el) el.value = String(partial[key]);
+                                try {
+                                    window.localStorage.setItem(key, String(partial[key]));
+                                } catch {
+                                    // ignore storage errors
                                 }
                             }
-                        ]}).then((r) => {
-                        if (r !== false) {
-                            let filename = (typeof r === 'string' ? r : input.value)?.trim() || "";
-                            const defaultExt = preferences.exportFormat() || "csv";
-
-                            if (!filename || filename === '.csv' || filename === '.txt') {
-                                filename = `trace.${defaultExt}`;
-                            } else if (!/\.(csv|txt)$/i.test(filename)) {
-                                filename += `.${defaultExt}`;
-                            }
-
-                            const isTxt = filename.toLowerCase().endsWith('.txt');
-                            const a = document.createElement("a");
-                            const url = URL.createObjectURL(new Blob([data["export"]], {
-                                /** @export */ type: isTxt ? "text/plain;charset=utf-8" : "text/csv;charset=utf-8"
-                            }));
-                            a.href = url;
-                            a.classList.add('hidden');
-                            document.body.appendChild(a);
-
-                            a.download = filename;
-                            a.click();
-
-                            setTimeout(() => {
-                                URL.revokeObjectURL(url);
-                                document.body.removeChild(a);
-                            }, 5000);
+                            updateCustomCompensationUI();
+                        },
+                        recomputeExport: () => new Promise((resolve) => {
+                            pendingExportPreviewResolve = resolve;
+                            worker.postMessage(buildExportWorkerPayload(true));
+                        }),
+                        onSendToUsyGraph: (filename, text) => {
+                            sendTraceToUsyGraph(filename, text);
+                        },
+                        onPickCustomComp: () => {
+                            document.getElementById('customCompensationFile')?.click();
                         }
                     });
-                    setTimeout(() => {
-                        input.focus();
-                    }, 50);
                     break;
                 }
                 case 'error': {

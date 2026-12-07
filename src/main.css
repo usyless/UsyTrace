@@ -768,3 +768,187 @@ input[type="text"] {
         pointer-events: none;
     }
 }
+
+/* Export Frequency Response Modal & SVG Preview */
+.popupOuter.toolPopup {
+    width: min(720px, 94vw);
+    max-width: 94vw;
+    max-height: 92vh;
+    overflow: hidden;
+}
+
+.popupInner.toolPopup {
+    width: 100%;
+    max-height: 92vh;
+    padding: var(--spacing-larger);
+    row-gap: var(--spacing);
+    overflow: hidden;
+}
+
+.toolModal {
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--spacing-larger);
+    width: 100%;
+    max-height: calc(92vh - 28px);
+    overflow: hidden;
+    padding: 4px;
+    box-sizing: border-box;
+}
+
+.toolModalHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--spacing);
+}
+
+.toolModalHeader h3 {
+    margin: 0;
+    font-size: 1.08em;
+    text-align: left;
+}
+
+.toolModalBody {
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--spacing-larger);
+    overflow-y: auto;
+    padding: 6px 8px 6px 6px;
+    box-sizing: border-box;
+}
+
+.toolFormGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--spacing);
+}
+
+.toolFormGrid .fieldGroup {
+    display: flex;
+    flex-direction: column;
+    row-gap: 3px;
+    min-width: 0;
+}
+
+.toolFormGrid label {
+    font-size: 0.8em;
+    opacity: 0.85;
+    text-align: left;
+}
+
+.toolFormGrid input[type="number"],
+.toolFormGrid select {
+    width: 100%;
+    min-width: 0;
+    background-color: var(--primary);
+    color: var(--text-primary);
+    border: var(--border-width) solid var(--tertiary);
+    border-radius: var(--radius-smaller);
+    padding: 4px 6px;
+    outline: none;
+}
+
+.toolHint {
+    font-size: 0.8em;
+    opacity: 0.78;
+    text-align: left;
+    line-height: 1.35;
+}
+
+.toolPreviewSvg {
+    width: 100%;
+    height: auto;
+    max-height: 220px;
+    display: block;
+    border-radius: var(--radius-smaller);
+}
+
+.toolOutRow {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing);
+    flex-wrap: wrap;
+}
+
+.toolOutRow input[type="text"] {
+    flex: 1 1 160px;
+    height: auto;
+    padding: 6px 8px;
+    border-radius: var(--radius-smaller);
+}
+
+.iconBtn {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-smaller);
+    font-size: 0.95em;
+}
+
+.primaryActionBtn {
+    background-color: var(--highlight-fill);
+    border: 1px solid var(--highlight);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.svg-bg-outer {
+    fill: var(--primary);
+}
+
+.svg-bg-plot {
+    fill: var(--secondary);
+    fill-opacity: 0.35;
+}
+
+.svg-plot-border {
+    fill: none;
+    stroke: var(--quaternary);
+    stroke-width: 1.5;
+}
+
+.svg-grid-minor {
+    fill: none;
+    stroke: var(--tertiary);
+    stroke-width: 1;
+    stroke-opacity: 0.45;
+}
+
+.svg-grid-major {
+    fill: none;
+    stroke: var(--quaternary);
+    stroke-width: 1;
+    stroke-opacity: 0.85;
+}
+
+.svg-grid-strong {
+    fill: none;
+    stroke: var(--disabled);
+    stroke-width: 1.3;
+    stroke-opacity: 0.9;
+}
+
+.svg-tick-x {
+    fill: var(--text-primary);
+    font-size: 11px;
+    text-anchor: middle;
+}
+
+.svg-tick-y {
+    fill: var(--text-primary);
+    font-size: 11px;
+    text-anchor: end;
+    dominant-baseline: central;
+}
+
+.svg-empty-sub {
+    fill: var(--text-primary);
+    fill-opacity: 0.45;
+    font-size: 13px;
+    text-anchor: middle;
+    dominant-baseline: central;
+}
