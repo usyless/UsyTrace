@@ -49,8 +49,9 @@ export function computeFittedSize(availW, availH, fixedAspectRatio, aspectRatioS
 
 /**
  * Computes the plot rectangle for an overlaid FR graph given calibration line bounds.
- * When preserveAspectRatio is true, fits the requested aspect ratio inside the calibration box
- * (centered on it) instead of stretching to fill the entire calibration area.
+ * When preserveAspectRatio is true, preserves the longest calibration axis span and sizes
+ * the other axis to match the requested aspect ratio (centered on the calibration box),
+ * allowing it to extend beyond the shorter calibration bounds.
  *
  * @param {{left: number, right: number, top: number, bottom: number}} calRect
  * @param {boolean} preserveAspectRatio
@@ -77,9 +78,12 @@ export function computeOverlayPlotRect(calRect, preserveAspectRatio, aspectRatio
     }
 
     const ratio = parseAspectRatio(aspectRatioStr);
-    let w = rawW;
-    let h = w / ratio;
-    if (h > rawH) {
+    let w;
+    let h;
+    if (rawW >= rawH) {
+        w = rawW;
+        h = w / ratio;
+    } else {
         h = rawH;
         w = h * ratio;
     }

@@ -22,8 +22,8 @@ test('computeOverlayPlotRect matches calibration box when preserveAspectRatio is
     });
 });
 
-test('computeOverlayPlotRect fits and centers 16:9 inside a taller calibration box', () => {
-    // 800x600 box -> 16:9 is width-limited: 800 x 450, centered vertically
+test('computeOverlayPlotRect preserves longest side (width) and centers 16:9 on a 4:3 box', () => {
+    // 800x600 box -> width (800) is longest: 800 x 450, centered vertically
     const rect = computeOverlayPlotRect({ left: 100, right: 900, top: 50, bottom: 650 }, true, '16:9');
     assert.equal(rect.width, 800);
     assert.equal(rect.height, 450);
@@ -33,15 +33,26 @@ test('computeOverlayPlotRect fits and centers 16:9 inside a taller calibration b
     assert.equal(rect.bottom, 575);
 });
 
-test('computeOverlayPlotRect fits and centers 4:3 inside a wider calibration box', () => {
-    // 1000x300 box -> 4:3 is height-limited: 400 x 300, centered horizontally
+test('computeOverlayPlotRect preserves longest side (width) and expands height beyond shorter calibration lines', () => {
+    // 1000x300 box -> width (1000) is longest: 4:3 gives 1000 x 750, centered vertically
     const rect = computeOverlayPlotRect({ left: 0, right: 1000, top: 100, bottom: 400 }, true, '4:3');
-    assert.equal(rect.width, 400);
-    assert.equal(rect.height, 300);
-    assert.equal(rect.left, 300);
-    assert.equal(rect.right, 700);
-    assert.equal(rect.top, 100);
-    assert.equal(rect.bottom, 400);
+    assert.equal(rect.width, 1000);
+    assert.equal(rect.height, 750);
+    assert.equal(rect.left, 0);
+    assert.equal(rect.right, 1000);
+    assert.equal(rect.top, -125);
+    assert.equal(rect.bottom, 625);
+});
+
+test('computeOverlayPlotRect preserves longest side (height) and expands width beyond shorter calibration lines', () => {
+    // 300x600 box -> height (600) is longest: 4:3 gives 800 x 600, centered horizontally
+    const rect = computeOverlayPlotRect({ left: 100, right: 400, top: 50, bottom: 650 }, true, '4:3');
+    assert.equal(rect.width, 800);
+    assert.equal(rect.height, 600);
+    assert.equal(rect.left, -150);
+    assert.equal(rect.right, 650);
+    assert.equal(rect.top, 50);
+    assert.equal(rect.bottom, 650);
 });
 
 test('formatFreq formats Hz and kHz labels cleanly', () => {

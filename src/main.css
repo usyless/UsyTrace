@@ -277,6 +277,10 @@ input[type="number"]:focus-visible, select:focus-visible {
     border-left: 2px solid var(--tertiary);
 }
 
+#graphOverlay {
+    overflow: visible;
+}
+
 #graphOverlay .svg-overlay-plot-bg {
     fill: rgba(0, 0, 0, 0.14);
 }
