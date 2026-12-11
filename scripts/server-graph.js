@@ -3,9 +3,10 @@ import fs from 'node:fs/promises';
 import { watch } from 'node:fs';
 import path from 'node:path';
 import * as common from './common.js';
-import { buildGraph } from './build.js';
+import { buildGraph, buildGraphDist, buildGraphCss, buildGraphJs } from './build.js';
 
 const PORT = Number(process.env.PORT) || 8182;
+const debugMode = process.argv.includes('--debug');
 
 const MIME_TYPES = {
     '.html': 'text/html; charset=utf-8',
@@ -21,7 +22,7 @@ const MIME_TYPES = {
     '.webmanifest': 'application/manifest+json'
 };
 
-await buildGraph();
+await buildGraph(debugMode);
 
 const server = http.createServer(async (req, res) => {
     try {
@@ -49,19 +50,31 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-    console.log(`UsyGraph static server running at http://localhost:${PORT}`);
+    console.log(`UsyGraph static server running at http://localhost:${PORT} (${debugMode ? 'debug' : 'release'})`);
     console.log(`Watching graph/ and shared/ directories`);
 });
 
 let timer = null;
-const scheduleRebuild = () => {
+const changedFiles = new Set();
+
+const scheduleRebuild = (eventType, filename) => {
+    if (!filename) return;
+    changedFiles.add(filename);
     clearTimeout(timer);
     timer = setTimeout(async () => {
+        const files = Array.from(changedFiles);
+        changedFiles.clear();
         try {
-            await buildGraph();
-            console.log('[Watch] Re-staged UsyGraph.');
+            const hasJs = files.some(f => f.endsWith('.js'));
+            const hasCss = files.some(f => f.endsWith('.css'));
+            const hasStatic = files.some(f => f.endsWith('.html') || f.endsWith('.svg') || f.endsWith('.webmanifest') || f.includes('assets'));
+
+            if (hasStatic) await buildGraphDist();
+            if (hasCss) await buildGraphCss(debugMode);
+            if (hasJs) await buildGraphJs(debugMode);
+            console.log(`[Watch] Rebuilt UsyGraph (${files.join(', ')})`);
         } catch (err) {
-            console.error('[Watch] Failed to stage UsyGraph:', err);
+            console.error('[Watch] Failed to rebuild UsyGraph:', err);
         }
     }, 150);
 };

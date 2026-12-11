@@ -25,9 +25,11 @@
     "build:css:debug": "node scripts/build.js --css --debug",
     "build:dist": "node scripts/build.js --dist",
     "build:graph": "node scripts/build.js --graph",
+    "build:graph:debug": "node scripts/build.js --graph --debug",
     "serve": "node scripts/server.js",
     "serve:debug": "node scripts/server.js --debug",
     "serve:graph": "node scripts/server-graph.js",
+    "serve:graph:debug": "node scripts/server-graph.js --debug",
 
     "download": "node scripts/download-tesseract.js"
   },

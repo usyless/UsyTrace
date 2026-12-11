@@ -16,8 +16,18 @@ export const MINIFIED_JS_FILES = [
     "main.js", "popups.js", "tutorial.js", "about.js", "updater.js", "themes.js"
 ];
 
+export const GRAPH_MINIFIED_JS_FILES = [
+    "js/colors.js", "js/dsp.js", "js/ir-dsp.js", "js/peq.js", "js/state.js", "js/storage.js",
+    "js/popups.js", "js/svg-preview.js", "js/graph.js", "js/export-ui.js", "js/math-ui.js",
+    "js/measure-ui.js", "js/peq-ui.js", "js/about.js", "js/themes.js", "js/updater.js", "js/main.js"
+];
+
+export const GRAPH_MINIFIED_CSS_FILES = [
+    "css/shared.css", "css/popup.css", "css/main.css"
+];
+
 export const GRAPH_DIST_DIRS = [
-    "assets", "css", "js"
+    "assets"
 ];
 
 export const GRAPH_DIST_FILES = [
@@ -71,25 +81,45 @@ export function buildCss(debugMode) {
     );
 }
 
-export async function buildGraph() {
-    console.log("\nStaging UsyGraph\n");
+export async function buildGraphDist() {
+    console.log("\nMoving UsyGraph Static Files\n");
     await mkdir(common.DIST_GRAPH_DIR);
     await Promise.all([
         ...GRAPH_DIST_DIRS.map(dir => fs.cp(common.joinWithGraph(dir), common.joinWithDistGraph(dir), { recursive: true, force: true })),
-        ...GRAPH_DIST_FILES.map(file => fs.cp(common.joinWithGraph(file), common.joinWithDistGraph(file), { force: true })),
-        fs.cp(common.SHARED_DIR, common.joinWithDistGraph("shared"), { recursive: true, force: true })
+        ...GRAPH_DIST_FILES.map(file => fs.cp(common.joinWithGraph(file), common.joinWithDistGraph(file), { force: true }))
     ]);
+}
 
-    // Rewrite repo-relative ../../shared/ imports to ../shared/ for standalone deployment under /graph/
-    const distJsDir = common.joinWithDistGraph("js");
-    const jsEntries = await fs.readdir(distJsDir);
-    await Promise.all(jsEntries.filter(f => f.endsWith(".js")).map(async (file) => {
-        const fullPath = path.join(distJsDir, file);
-        const content = await fs.readFile(fullPath, "utf-8");
-        if (content.includes("../../shared/")) {
-            await fs.writeFile(fullPath, content.replaceAll("../../shared/", "../shared/"), "utf-8");
-        }
-    }));
+export async function buildGraphCss(debugMode) {
+    console.log(`\nMinifying ${debugString(debugMode)} UsyGraph CSS\n`);
+    await mkdir(common.joinWithDistGraph("css"));
+    run(
+        `node ${common.joinWithScriptsQuoted("minify-css.js")} --keep-vars${debugMode ? " --debug" : ""} ` +
+        `--in-css ${GRAPH_MINIFIED_CSS_FILES.map(common.joinWithGraphQuoted).join(" ")} ` +
+        `--out-css ${common.joinWithDistGraphQuoted("css/main.min.css")}`
+    );
+}
+
+export async function buildGraphJs(debugMode) {
+    console.log(`\nCompiling ${debugString(debugMode)} UsyGraph JS\n`);
+    await mkdir(common.DIST_GRAPH_DIR);
+    const jsInputs = [
+        ...SHARED_JS_FILES.map(common.joinWithSharedQuoted),
+        ...GRAPH_MINIFIED_JS_FILES.map(common.joinWithGraphQuoted)
+    ];
+    run(
+        `npx -y google-closure-compiler ` +
+        `--language_in=ECMASCRIPT_2020 --language_out=ECMASCRIPT_2020 ` +
+        `--compilation_level SIMPLE ` +
+        `--js ${jsInputs.join(" ")} ` +
+        `--js_output_file ${common.joinWithDistGraphQuoted("main.min.js")}`
+    );
+}
+
+export async function buildGraph(debugMode = false) {
+    await buildGraphDist();
+    await buildGraphCss(debugMode);
+    await buildGraphJs(debugMode);
 }
 
 export function buildJs(debugMode) {
@@ -176,7 +206,7 @@ if (isDirectRun) {
         if (COMPILE_ALL || DO_JS) buildJs(DEBUG_MODE);
         if (COMPILE_ALL || DO_CSS) buildCss(DEBUG_MODE);
         if (COMPILE_ALL || DO_DIST) await buildDist(DEBUG_MODE);
-        if (COMPILE_ALL || DO_GRAPH) await buildGraph();
+        if (COMPILE_ALL || DO_GRAPH) await buildGraph(DEBUG_MODE);
 
         console.log("\nBuild Finished\n");
     })();

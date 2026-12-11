@@ -46,6 +46,7 @@ jobs:
             - 'shared/**'
             - 'scripts/build.js'
             - 'scripts/common.js'
+            - 'scripts/minify-css.js'
             - '.github/workflows/main.yml'
 
     - name: Set up Emscripten

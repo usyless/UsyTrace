@@ -1,4 +1,4 @@
-const cacheName = 'v16';
+const cacheName = 'v17';
 
 const contentToCache = [
     './favicon.svg',
@@ -7,30 +7,8 @@ const contentToCache = [
     './index.html',
     './usygraph.webmanifest',
 
-    './css/main.css',
-    './css/shared.css',
-    './css/popup.css',
-
-    './js/main.js',
-    './js/about.js',
-    './js/colors.js',
-    './js/dsp.js',
-    './js/export-ui.js',
-    './js/graph.js',
-    './js/ir-dsp.js',
-    './js/math-ui.js',
-    './js/measure-ui.js',
-    './js/peq.js',
-    './js/peq-ui.js',
-    './js/popups.js',
-    './js/state.js',
-    './js/storage.js',
-    './js/svg-preview.js',
-    './js/themes.js',
-    './js/updater.js',
-
-    './shared/fr-dsp.js',
-    './shared/fr-graph-core.js',
+    './css/main.min.css',
+    './main.min.js',
 
     './assets/fonts/open-sans-latin-400-normal.woff2',
     './assets/fonts/open-sans-latin-700-normal.woff2',

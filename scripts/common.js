@@ -26,5 +26,7 @@ export const joinWithQuoted = (jw) => a => makeQuoted(jw(a));
 
 export const joinWithSrcQuoted = joinWithQuoted(joinWithSrc);
 export const joinWithSharedQuoted = joinWithQuoted(joinWithShared);
+export const joinWithGraphQuoted = joinWithQuoted(joinWithGraph);
 export const joinWithDistQuoted = joinWithQuoted(joinWithDist);
+export const joinWithDistGraphQuoted = joinWithQuoted(joinWithDistGraph);
 export const joinWithScriptsQuoted = joinWithQuoted(joinWithScripts);
