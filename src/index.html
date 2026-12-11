@@ -114,6 +114,27 @@
                 <label for="showEstimatedValues">Show estimated values</label>
                 <input id="showEstimatedValues" type="checkbox">
             </div>
+            <div>
+                <label for="showGraphOverlay" title="Overlay a logarithmic frequency response grid aligned to the calibration axis lines">Overlay FR graph</label>
+                <input id="showGraphOverlay" type="checkbox">
+            </div>
+            <div id="graphOverlayOptions" class="graphOverlayOptions hidden">
+                <div>
+                    <label for="graphOverlayPreserveAspect" title="Constrain the overlaid graph to a fixed aspect ratio instead of filling the calibration box">Preserve aspect ratio</label>
+                    <input id="graphOverlayPreserveAspect" type="checkbox">
+                </div>
+                <div id="graphOverlayAspectRow" class="hidden">
+                    <label for="graphOverlayAspectRatio">Aspect ratio</label>
+                    <select id="graphOverlayAspectRatio">
+                        <option value="16:9">16:9</option>
+                        <option value="16:10">16:10</option>
+                        <option value="2:1">2:1</option>
+                        <option value="4:3">4:3</option>
+                        <option value="3:2">3:2</option>
+                        <option value="1:1">1:1</option>
+                    </select>
+                </div>
+            </div>
             
             Offset Trace
             <div class="moveButtons" data-id="offset_trace">
@@ -224,6 +245,7 @@
                     <img src="" alt="">
                 </div>
                 <img id='uploadedImage' src='' alt='' class="canvasSizing"/>
+                <svg id="graphOverlay" class="canvasSizing hidden removePointerEvents"></svg>
                 <svg id="trace" class="canvasSizing removePointerEvents">
                     <path stroke="#000000" fill="transparent" d=""></path>
                     <path stroke="#ff0000" fill="transparent" d=""></path>

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UsyGraph</title>
+    <meta name="description" content="Graph, compare, compensate, tilt, measure, and smooth frequency responses in your browser.">
+    <meta property="og:title" content="UsyGraph">
+    <meta property="og:description" content="Online Frequency Response Grapher, Measurer and Tools">
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <link rel="manifest" href="./usygraph.webmanifest"/>
+    <link rel="stylesheet" href="./css/main.css">
+    <script>
+        try {
+            const themeChange = () => {
+                let theme = window.localStorage.getItem('theme');
+                if (!theme) {
+                    theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                }
+                document.documentElement.classList.add(`theme-${theme}`);
+            };
+            window.addEventListener('themeChange', themeChange);
+            themeChange();
+        } catch {
+            document.documentElement.classList.add('theme-dark');
+        }
+    </script>
+</head>
+<body>
+<div id="main">
+    <noscript>
+        <div class="fullscreen blur" style="z-index: 99"></div>
+        <div class="fullscreen" style="z-index: 100; padding: 40px;">
+            <h1>Your JavaScript is disabled.
+                This website will not function without JavaScript, please enable it to use the site.</h1>
+        </div>
+    </noscript>
+
+    <header id="mobileTopBar">
+        <button type="button" class="standardButton mobileBarBtn" id="mobileMenuBtn" aria-label="Open controls">☰ Controls</button>
+        <div class="mobileBrand">
+            <img src="./favicon.svg" alt="UsyGraph" draggable="false"/>
+            <span>UsyGraph</span>
+        </div>
+        <button type="button" class="standardButton mobileBarBtn" id="mobilePeqBtn" aria-label="Open PEQ tools">PEQ</button>
+    </header>
+
+    <div id="drawerBackdrop"></div>
+
+    <div id="sidebar">
+        <div class="sidebarSection" id="title" title="UsyGraph">
+            <img src="./favicon.svg" alt="UsyGraph" draggable="false" id="usygraph-logo">
+            <h2 id="usygraph-text">UsyGraph</h2>
+            <button type="button" class="standardButton iconBtn mobileOnly" id="closeSidebarBtn" title="Close controls" aria-label="Close controls">✕</button>
+        </div>
+
+        <button class="sidebarSection standardButton hidden" id="updateAvailable">
+            <b>Update Available, click here to update.</b>
+        </button>
+
+        <div class="sidebarSection" id="uploadSection">
+            <h3>Upload Data</h3>
+            <input type="file" id="frFileInput" class="hidden" multiple accept=".csv,.txt,.tsv,.fr,text/csv,text/plain"/>
+            <button class="standardButton uploadBtn" id="frUploadBtn" title="Upload one or more frequency response files (freq, dB). Files ending in L and R are automatically averaged.">
+                Load Frequency Responses
+            </button>
+
+            <input type="file" id="targetFileInput" class="hidden" multiple accept=".csv,.txt,.tsv,.fr,text/csv,text/plain"/>
+            <button class="standardButton uploadBtn secondaryUpload" id="targetUploadBtn" title="Upload target curves (freq, dB) shown as grey dashed lines">
+                Load Target (CSV/TXT)
+            </button>
+
+            <input type="file" id="prefFileInput" class="hidden" multiple accept=".csv,.txt,.tsv,.fr,text/csv,text/plain"/>
+            <button class="standardButton uploadBtn secondaryUpload" id="prefUploadBtn" title="Upload preference bound targets (freq, db, upper_db, lower_db)">
+                Load Preference Bounds
+            </button>
+
+            <input type="file" id="irFileInput" class="hidden" accept=".wav,.flac,.mp3,.ogg,.aif,.aiff,audio/*"/>
+            <button class="standardButton uploadBtn secondaryUpload" id="irUploadBtn" title="Import an impulse response audio file (.wav) with interactive gating preview">
+                Import Impulse Response
+            </button>
+        </div>
+
+        <div class="sidebarSection" id="toolsSection">
+            <h3>Tools</h3>
+            <button type="button" class="standardButton uploadBtn secondaryUpload" id="openPeqBtn" title="Open Parametric EQ editor and Equalizer APO / Wavelet exporter">
+                PEQ Tools
+            </button>
+            <button type="button" class="standardButton uploadBtn secondaryUpload" id="openMathToolsBtn" title="Curve math (SPL/TF operations), multi-segment tilt generator, and RMS/dB/Vector averaging">
+                Math / Tilt / Average
+            </button>
+            <button type="button" class="standardButton uploadBtn secondaryUpload" id="openMeasureBtn" title="Measure frequency responses in the browser using sine sweeps or continuous noise">
+                Measure FR (Mic)
+            </button>
+            <button type="button" class="standardButton uploadBtn secondaryUpload" id="openExportCurveBtn" title="Export a frequency response or target with custom smoothing, PPO, and format">
+                Export Curve Data
+            </button>
+        </div>
+
+        <div class="sidebarSection hidden" id="savedLibrarySection">
+            <h3>Saved Library</h3>
+            <div id="savedLibraryList"></div>
+        </div>
+
+        <div class="sidebarSection" id="yAxisSection">
+            <h3>Y-Axis Scale</h3>
+            <div class="fieldGroup">
+                <label for="yRangeInput" title="Total vertical span in dB">Y-Axis Range (dB)</label>
+                <input type="number" id="yRangeInput" min="10" max="200" step="5" value="50"/>
+                <div class="presetButtons" id="yRangePresets">
+                    <button type="button" class="standardButton" data-range="30">30</button>
+                    <button type="button" class="standardButton" data-range="50" active>50</button>
+                    <button type="button" class="standardButton" data-range="60">60</button>
+                    <button type="button" class="standardButton" data-range="80">80</button>
+                </div>
+            </div>
+            <div class="fieldGroup">
+                <label for="yCenterInput" title="Center value of the Y axis in dB">Y-Axis Center (dB)</label>
+                <input type="number" id="yCenterInput" step="1" value="0"/>
+                <button type="button" class="standardButton" id="autoCenterBtn" title="Center Y-axis around visible curves">Auto Center Y</button>
+            </div>
+        </div>
+
+        <div class="sidebarSection" id="xAxisSection">
+            <h3>X-Axis Range</h3>
+            <div class="inlineInputs">
+                <div>
+                    <label for="xMinFreqInput" title="Minimum frequency displayed on the X axis (Hz)">Min Hz</label>
+                    <input type="number" id="xMinFreqInput" min="1" max="100000" step="1" value="20"/>
+                </div>
+                <div>
+                    <label for="xMaxFreqInput" title="Maximum frequency displayed on the X axis (Hz)">Max Hz</label>
+                    <input type="number" id="xMaxFreqInput" min="10" max="200000" step="100" value="20000"/>
+                </div>
+            </div>
+            <div class="presetButtons" id="xRangePresets">
+                <button type="button" class="standardButton" data-min="20" data-max="20000" active>20–20k</button>
+                <button type="button" class="standardButton" data-min="10" data-max="40000">10–40k</button>
+                <button type="button" class="standardButton" data-min="1" data-max="100000">1–100k</button>
+            </div>
+        </div>
+
+        <div class="sidebarSection" id="normSection">
+            <h3>Normalisation</h3>
+            <div class="formatToggle" id="normModeToggle" role="group" aria-label="Normalisation Mode">
+                <button type="button" class="standardButton" data-mode="freq" active title="Align all curves at a specific frequency">At Freq</button>
+                <button type="button" class="standardButton" data-mode="average" title="Align all curves by their average dB">Average</button>
+                <button type="button" class="standardButton" data-mode="none" title="No automatic alignment (use raw dB + per-line offset)">None</button>
+            </div>
+
+            <div class="fieldGroup" id="normFreqGroup">
+                <label for="normFreqInput" title="Frequency at which all lines are aligned">Align Frequency (Hz)</label>
+                <input type="number" id="normFreqInput" min="1" max="200000" step="10" value="1000"/>
+            </div>
+
+            <div class="inlineInputs hidden" id="normAvgGroup">
+                <div>
+                    <label for="normAvgMinInput" title="Lower bound of average range (Hz)">Min Hz</label>
+                    <input type="number" id="normAvgMinInput" min="1" max="200000" step="10" value="300"/>
+                </div>
+                <div>
+                    <label for="normAvgMaxInput" title="Upper bound of average range (Hz)">Max Hz</label>
+                    <input type="number" id="normAvgMaxInput" min="1" max="200000" step="50" value="3000"/>
+                </div>
+            </div>
+
+            <div class="fieldGroup" id="normRefGroup">
+                <label for="normRefDbInput" title="Target dB level where curves align">Reference Level (dB)</label>
+                <input type="number" id="normRefDbInput" step="1" value="0"/>
+            </div>
+        </div>
+
+        <div class="sidebarSection" id="processingSection">
+            <h3>Smoothing &amp; Tilt</h3>
+            <div class="fieldGroup">
+                <label for="smoothingSelect" title="Fractional-octave smoothing applied to frequency responses">Smoothing</label>
+                <select id="smoothingSelect">
+                    <option value="0">None (Raw)</option>
+                    <option value="0.0208333333">1/48 oct</option>
+                    <option value="0.0416666667">1/24 oct</option>
+                    <option value="0.0833333333" selected>1/12 oct</option>
+                    <option value="0.1666666667">1/6 oct</option>
+                    <option value="0.3333333333">1/3 oct</option>
+                    <option value="0.5">1/2 oct</option>
+                    <option value="1">1 oct</option>
+                </select>
+            </div>
+            <div class="fieldRow">
+                <label for="smoothTargetsCheck" title="Also apply smoothing to targets and preference bounds">Smooth targets</label>
+                <input type="checkbox" id="smoothTargetsCheck"/>
+            </div>
+            <div class="fieldGroup">
+                <label for="globalTiltInput" title="Global tilt applied to all curves in dB/octave (e.g. -1)">Global Tilt (dB/oct)</label>
+                <input type="number" id="globalTiltInput" step="0.1" value="0"/>
+            </div>
+            <div class="fieldGroup">
+                <label for="tiltPivotInput" title="Pivot frequency for tilt in Hz (default 1000 Hz)">Tilt Pivot (Hz)</label>
+                <input type="number" id="tiltPivotInput" min="1" max="200000" step="10" value="1000"/>
+            </div>
+        </div>
+
+        <div class="sidebarSection" id="quickCompSection">
+            <h3>Compensation</h3>
+            <div class="fieldGroup">
+                <label for="globalCompSelect" title="Quickly set the compensation target for all frequency responses">Compensate All FRs</label>
+                <select id="globalCompSelect">
+                    <option value="">None (Raw)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="sidebarSection" id="displaySection">
+            <h3>Display</h3>
+            <div class="fieldRow">
+                <label for="fixedAspectRatioCheck" title="Keep the graph at a consistent aspect ratio regardless of screen size or sidebars">Fixed aspect ratio</label>
+                <input type="checkbox" id="fixedAspectRatioCheck" checked/>
+            </div>
+            <div class="fieldGroup" id="aspectRatioGroup">
+                <label for="aspectRatioSelect" title="Aspect ratio used when fixed aspect ratio is enabled">Aspect Ratio</label>
+                <select id="aspectRatioSelect">
+                    <option value="16:9" selected>16:9</option>
+                    <option value="2:1">2:1</option>
+                    <option value="16:10">16:10</option>
+                    <option value="4:3">4:3</option>
+                    <option value="21:9">21:9</option>
+                </select>
+            </div>
+            <div class="fieldRow">
+                <label for="showLegendCheck">Show legend</label>
+                <input type="checkbox" id="showLegendCheck" checked/>
+            </div>
+            <div class="fieldRow">
+                <label for="showPrefCenterCheck">Pref. center line</label>
+                <input type="checkbox" id="showPrefCenterCheck" checked/>
+            </div>
+        </div>
+
+        <button class="sidebarSection standardButton" id="restoreDefault">
+            <b>Restore Default Settings</b>
+        </button>
+        <a class="sidebarSection standardButton appLink" id="openUsyTraceLink" href="https://usyless.uk/trace/" target="_blank" rel="noopener" title="Open UsyTrace to trace frequency responses from images">
+            <b>Open UsyTrace ↗</b>
+        </a>
+        <button class="sidebarSection standardButton" id="about">
+            <b>About</b>
+        </button>
+        <button id="forceRefresh" class="sidebarSection standardButton">
+            <b>Force Refresh Website (To fix update/offline usage bugs)</b>
+        </button>
+    </div>
+
+    <div id="main-content">
+        <div id="graphContainer">
+            <div id="graphSvgWrapper">
+                <svg id="graphSvg" role="img" aria-label="Frequency Response Graph"></svg>
+            </div>
+            <div id="dropOverlay">
+                <h2>Drop CSV / TXT / WAV Files Here</h2>
+                <div>2 columns → Frequency Response &nbsp;•&nbsp; 4 columns → Preference Bounds &nbsp;•&nbsp; WAV → Impulse Response</div>
+            </div>
+        </div>
+
+        <div id="curveTrayContainer">
+            <div id="curveTrayBar">
+                <div>
+                    <button id="toggleTray" class="standardButton altButton" title="Toggle the curves panel (H)">Hide</button>
+                    <button id="exportSvgBtn" class="standardButton altButton" title="Download the current graph as a vector SVG">Export SVG</button>
+                    <button id="exportPngBtn" class="standardButton altButton" title="Download the current graph as a PNG image">Export PNG</button>
+                    <button id="exportCurveBarBtn" class="standardButton altButton" title="Export a frequency response or target with custom smoothing and PPO">Export Curve</button>
+                    <button id="clearAllBtn" class="standardButton altButton" title="Remove all loaded curves and targets">Clear All</button>
+                    <span id="trayStats"></span>
+                </div>
+                <button id="themeSwitch" class="standardButton altButton" title="Change Theme">🎨</button>
+            </div>
+            <div id="curveTrayOuter">
+                <div id="curveList"></div>
+            </div>
+        </div>
+    </div>
+
+    <aside id="peqSidebar" class="collapsed" aria-label="Parametric EQ Tools" aria-hidden="true" inert>
+        <div class="sidebarSection peqHeader">
+            <div class="fieldRow">
+                <h3>PEQ Tools</h3>
+                <button type="button" class="standardButton iconBtn" id="closePeqBtn" title="Close PEQ panel">✕</button>
+            </div>
+            <div class="fieldGroup">
+                <label for="peqCurveSelect">Curve / Target</label>
+                <select id="peqCurveSelect">
+                    <option value="">Select a curve…</option>
+                </select>
+            </div>
+            <div id="peqStatusText" class="peqStatus"></div>
+            <div class="presetButtons">
+                <button type="button" class="standardButton" id="applyNewPeqBtn" title="Apply these PEQ filters to the selected curve and add the result as a new entry">Create PEQ Curve</button>
+            </div>
+        </div>
+
+        <div class="sidebarSection peqAutoEqSection">
+            <h3>Auto EQ</h3>
+            <div class="fieldGroup">
+                <label for="autoEqTargetSelect">Target Curve</label>
+                <select id="autoEqTargetSelect">
+                    <option value="">Select a target…</option>
+                </select>
+            </div>
+            <div class="inlineInputs">
+                <div>
+                    <label for="autoEqMinFreq" title="Minimum frequency for Auto EQ (Hz)">Min Hz</label>
+                    <input type="number" id="autoEqMinFreq" min="20" max="20000" step="10" value="20"/>
+                </div>
+                <div>
+                    <label for="autoEqMaxFreq" title="Maximum frequency for Auto EQ (Hz)">Max Hz</label>
+                    <input type="number" id="autoEqMaxFreq" min="20" max="20000" step="100" value="20000"/>
+                </div>
+            </div>
+            <div class="presetButtons">
+                <button type="button" class="standardButton" id="autoEqBtn" title="Calculate optimal PEQ to match the selected target using up to the currently visible number of bands">Auto EQ</button>
+            </div>
+            <div id="autoEqStatus" class="peqStatus"></div>
+        </div>
+
+        <div class="sidebarSection peqBandsSection">
+            <div class="fieldRow">
+                <h3>Filter Bands</h3>
+                <span id="peqPreampBadge" class="peqPreamp">Preamp: 0.0 dB</span>
+            </div>
+            <div class="peqBandHeader">
+                <span>On</span>
+                <span>Type</span>
+                <span>Freq</span>
+                <span>Gain</span>
+                <span>Q</span>
+                <span></span>
+            </div>
+            <div id="peqBandList"></div>
+            <div class="presetButtons">
+                <button type="button" class="standardButton" id="addPeqBandBtn">+ Add Band</button>
+                <button type="button" class="standardButton" id="importApoBtn" title="Paste Equalizer APO filter lines">Import APO</button>
+                <button type="button" class="standardButton" id="clearPeqBandsBtn">Clear</button>
+            </div>
+        </div>
+
+        <div class="sidebarSection peqExportSection">
+            <h3>Export EQ</h3>
+            <div class="presetButtons">
+                <button type="button" class="standardButton" id="exportApoBtn" title="Download Equalizer APO .txt file">APO .txt</button>
+                <button type="button" class="standardButton" id="copyApoBtn" title="Copy Equalizer APO text to clipboard">Copy APO</button>
+            </div>
+            <div class="presetButtons">
+                <button type="button" class="standardButton" id="exportWaveletBtn" title="Download Wavelet 127-band fine-grained GraphicEQ .txt">Wavelet .txt</button>
+                <button type="button" class="standardButton" id="copyWaveletBtn" title="Copy Wavelet GraphicEQ text to clipboard">Copy Wavelet</button>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

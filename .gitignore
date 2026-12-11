@@ -8,4 +8,5 @@ compile_commands.json
 open-vscode.bat
 .clangd
 /dist
+/dist-graph
 /node_modules

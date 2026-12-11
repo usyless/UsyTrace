@@ -1,0 +1,294 @@
+.fullscreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    animation: popup-fade-in 0.18s ease-out both;
+}
+
+.blur {
+    backdrop-filter: blur(10px) brightness(0.7);
+}
+
+.popupOuter {
+    background: var(--primary);
+    border-radius: var(--radius-larger);
+    align-items: center;
+    display: flex;
+    justify-content: center;
+    max-width: 80%;
+    max-height: 80%;
+    box-shadow: 0 0 10px 3px rgba(0, 0, 0, 0.3);
+}
+
+.popupOuter:not(.themePopup) {
+    animation: popup-scale-in 0.2s ease-out both;
+}
+
+@keyframes popup-fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes popup-scale-in {
+    from {
+        opacity: 0;
+        transform: scale(0.95) translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.popupInner {
+    padding: var(--spacing-largest);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    row-gap: var(--spacing-largest);
+    max-height: 100%;
+    max-width: 100%;
+}
+
+.popupText {
+    padding: var(--spacing-largest);
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1;
+}
+
+.popupText * {
+    margin: 0;
+}
+
+.popupButtons {
+    display: flex;
+    column-gap: var(--spacing-smaller);
+}
+
+.popupButtons button {
+    flex: 1;
+    flex-basis: 100%;
+}
+
+.about {
+    align-items: center;
+    flex-direction: row;
+}
+
+.about .popupInner {
+    align-items: center;
+    text-align: center;
+}
+
+.about h3, .about h2 {
+    margin: 0;
+}
+
+.about h3:last-of-type {
+    margin-bottom: var(--spacing-largest);
+}
+
+.about h6 {
+    margin: var(--spacing-largest) auto 0 auto;
+    max-width: 240px;
+}
+
+@media (max-width: 600px) {
+    .about {
+        flex-direction: column;
+    }
+}
+
+.logoWrapper {
+    touch-action: none;
+}
+
+.logo {
+    pointer-events: none;
+    width: 256px;
+    height: 256px;
+    aspect-ratio: 1;
+    min-width: 256px;
+    min-height: 256px;
+    position: relative;
+    transition: 1s ease-out 100ms;
+    transform: rotateX(calc(var(--dx, 0deg) - 25deg)) rotateY(calc(var(--dy, 0deg) - 45deg)) translateZ(calc(-1 * var(--half-face-size))) translateX(calc(-1 * var(--half-face-size))) translateY(calc(-1 * var(--half-face-size)));
+    transform-style: preserve-3d;
+
+    --face-size: 128px;
+    --half-face-size: calc(var(--face-size) / 2);
+    --border: calc(var(--face-size) / 4);
+    --half-border: calc(var(--border) / 2);
+
+    --primary-logo: #b396e4;
+    --dim-logo: #281a3e;
+    --line-colour: #fe6b8b;
+}
+
+.logo.no-transition {
+    transition: none;
+}
+
+.logo.quick {
+    transition: 0.1s ease-in-out;
+}
+
+.logo > div {
+    width: var(--face-size);
+    height: var(--face-size);
+    position: absolute;
+    transform-style: preserve-3d;
+    left: 50%;
+    top: 47%;
+}
+
+.logo .wall {
+    background: linear-gradient(to bottom left, var(--primary-logo), var(--dim-logo));
+}
+
+.logo .wall:nth-child(1) {
+    transform-origin: left;
+    transform: rotateY(-90deg);
+}
+
+.logo .wall:nth-child(1)::before {
+    transform-origin: left;
+    transform: rotateY(90deg) translateZ(calc(var(--face-size) + var(--border))) translateX(calc(-1 * var(--border)));
+}
+
+.logo .wall:nth-child(2)::before {
+    transform-origin: top;
+    transform: rotateX(90deg) rotateZ(90deg) translateX(calc(1.5 * var(--border))) translateY(calc(-2.5 * var(--border)));
+}
+
+.logo .wall:nth-child(3) {
+    transform-origin: bottom;
+    transform: rotateX(-90deg);
+}
+
+.logo .wall:nth-child(3)::before {
+    transform-origin: right;
+    transform: rotateY(90deg) translateX(var(--face-size));
+}
+
+.logo .wall::before {
+    position: absolute;
+    content: '';
+    width: calc(var(--face-size) + var(--border));
+    height: calc(var(--face-size) + var(--border));
+    right: 0;
+    top: 0;
+    clip-path: polygon(0 0, var(--border) 0, var(--border) calc(100% - var(--border)), 100% calc(100% - var(--border)), 100% 100%, 0% 100%);
+    background: linear-gradient(to bottom left, var(--primary-logo) 50%, var(--dim-logo));
+}
+
+.logo > .line {
+    transform-origin: bottom;
+    transform: rotateX(-90deg) translateZ(calc(-1 * var(--half-face-size)));
+    display: grid;
+    grid-template-columns: repeat(16, 1fr);
+    --block-height: 20px;
+}
+
+.logo > .line > div {
+    transform: translateZ(15px);
+    background: var(--line-colour);
+    animation: wave 2.5s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.2s);
+    transform-style: preserve-3d;
+}
+
+.logo > .line > div::before,
+.logo > .line > div::after {
+    content: '';
+    position: absolute;
+    top: 0;
+}
+
+.logo > .line > div::before {
+    left: 0;
+    width: 100%;
+    height: var(--block-height);
+    transform-origin: top;
+    transform: rotateX(90deg);
+    background: linear-gradient(to bottom, var(--line-colour), var(--dim-logo));
+}
+
+.logo > .line > div::after {
+    width: var(--block-height);
+    height: 100%;
+    right: 0;
+    transform-origin: right;
+    transform: rotateY(90deg);
+    background: linear-gradient(to left, var(--line-colour), var(--dim-logo));
+}
+
+@keyframes wave {
+    0%, 100% {
+        transform: translateZ(15px);
+    }
+    50% {
+        transform: translateZ(-35px);
+    }
+}
+
+.themePopup {
+    overflow-y: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(min(400px, 100vh - var(--yOffset, 0px)));
+    bottom: var(--yOffset, 0px);
+    right: var(--xOffset, 0px);
+}
+
+.themePopup:not(.themePopup > .themePopup) {
+    position: absolute;
+    border-bottom-right-radius: 0;
+    border-top-right-radius: 0;
+    animation: slide-in-theme 0.25s ease-in-out both;
+}
+
+.themePopup .themePopupInner {
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--spacing);
+    overflow-y: auto;
+}
+
+.themePopup .themePopupInner h3 {
+    margin: var(--spacing);
+}
+
+.themePopup .themePopupInner *:last-child {
+    margin-bottom: var(--spacing);
+}
+
+.themePopup .themePopupInner .active {
+    background-color: var(--quaternary);
+}
+
+@keyframes slide-in-theme {
+    from {
+        opacity: 0;
+        transform: translateX(200px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}

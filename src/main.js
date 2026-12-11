@@ -5,6 +5,7 @@ import { state } from "./state.js";
 import { INPUT_COMPENSATION, parseCompensationTarget } from "./compensation.js";
 import { initImageEdit } from "./edit.js";
 import { openExportTraceModal } from "./export-ui.js";
+import { renderGraphOverlay } from "./graph-overlay.js";
 
 /** @type {Promise<tesseract_object>} */
 const tesseract_worker = new Promise(async (resolve, reject) => {
@@ -53,7 +54,10 @@ const defaults = {
     /** @export */ SPLHigher: "",
     /** @export */ SPLLower: "",
 
-    /** @export */ showOcrDebug: false
+    /** @export */ showOcrDebug: false,
+    /** @export */ showGraphOverlay: false,
+    /** @export */ graphOverlayPreserveAspect: false,
+    /** @export */ graphOverlayAspectRatio: "16:9"
 }
 const MAGNIFICATION = 3;
 document.getElementById('restoreDefault')?.addEventListener('click', () => {
@@ -104,6 +108,8 @@ function resetToDefault() {
     setExportFormat(defaults.exportFormat);
     resetCustomCompensation?.();
     ocrDebug?.update?.();
+    graphOverlay?.syncControlsUI?.();
+    graphOverlay?.update?.();
 }
 
 // const global_canvas = 'OffscreenCanvas' in window ? new OffscreenCanvas(0, 0) : document.createElement('canvas');
@@ -184,10 +190,12 @@ const lines = {
         line.firstElementChild.setAttribute(`${attr}1`, position);
         line.firstElementChild.setAttribute(`${attr}2`, position);
         lines.updateTextPositions();
+        graphOverlay?.update?.();
     },
     updateLineWidth: () => {
         document.getElementById('imageContainerInner').style.setProperty('--overlayScale', sizeRatio.toString());
         lines.updateTextPositions();
+        graphOverlay?.update?.();
     },
     getPosition: (line) => parseFloat(line.firstElementChild.getAttribute(`${line.dataset["direction"]}1`)),
     setPosition: (line, position) => {
@@ -601,11 +609,47 @@ image.saveExportOptions = (imageMapData) => {
     }
 }
 
+const graphOverlay = {
+    elem: /** @type {?SVGSVGElement} */ (document.getElementById('graphOverlay')),
+    syncControlsUI: () => {
+        const opts = document.getElementById('graphOverlayOptions');
+        const aspectRow = document.getElementById('graphOverlayAspectRow');
+        const enabled = preferences.showGraphOverlay();
+        const preserve = preferences.graphOverlayPreserveAspect();
+        opts?.classList.toggle('hidden', !enabled);
+        aspectRow?.classList.toggle('hidden', !enabled || !preserve);
+    },
+    clear: () => {
+        if (!graphOverlay.elem) return;
+        graphOverlay.elem.innerHTML = '';
+        graphOverlay.elem.classList.add('hidden');
+    },
+    update: () => {
+        if (!graphOverlay.elem) return;
+        renderGraphOverlay(graphOverlay.elem, {
+            enabled: preferences.showGraphOverlay(),
+            imageValid: image.isValid(),
+            xLow: lines.getPosition(lines.lines['xLow']),
+            xHigh: lines.getPosition(lines.lines['xHigh']),
+            yHigh: lines.getPosition(lines.lines['yHigh']),
+            yLow: lines.getPosition(lines.lines['yLow']),
+            frLow: parseFloat(preferences.FRLower()),
+            frHigh: parseFloat(preferences.FRHigher()),
+            splLow: parseFloat(preferences.SPLLower()),
+            splHigh: parseFloat(preferences.SPLHigher()),
+            preserveAspectRatio: preferences.graphOverlayPreserveAspect(),
+            aspectRatio: preferences.graphOverlayAspectRatio(),
+            scale: sizeRatio || 1
+        });
+    }
+};
+
 image.loadExportOptions = (imageMapData) => {
     const opts = imageMapData.exportOptions;
     for (const name in opts) {
         document.getElementById(name).value = opts[name];
     }
+    graphOverlay.update();
 }
 
 image.saveImage = () => {
@@ -629,6 +673,9 @@ const preferences = (() => {
     const e_FRLower = document.getElementById('FRLower');
     const e_snapToLines = document.getElementById('snapToLines');
     const e_showEstimatedValues = document.getElementById('showEstimatedValues');
+    const e_showGraphOverlay = document.getElementById('showGraphOverlay');
+    const e_graphOverlayPreserveAspect = document.getElementById('graphOverlayPreserveAspect');
+    const e_graphOverlayAspectRatio = document.getElementById('graphOverlayAspectRatio');
     const e_showOcrDebug = document.getElementById('showOcrDebug');
     const e_line_move_speed = document.getElementById('line_move_speed');
     const e_traceAlgorithm = document.getElementById('traceAlgorithm');
@@ -649,6 +696,9 @@ const preferences = (() => {
 
         snapToLines: () => e_snapToLines.checked,
         showEstimatedValues: () => e_showEstimatedValues.checked,
+        showGraphOverlay: () => Boolean(e_showGraphOverlay?.checked),
+        graphOverlayPreserveAspect: () => Boolean(e_graphOverlayPreserveAspect?.checked),
+        graphOverlayAspectRatio: () => e_graphOverlayAspectRatio?.value || defaults.graphOverlayAspectRatio,
         showOcrDebug: () => e_showOcrDebug.checked,
         line_move_speed: () => parseInt(e_line_move_speed.value, 10) || defaults.line_move_speed,
 
@@ -1688,6 +1738,22 @@ try {
     if (savedShowEstimated !== null) {
         document.getElementById('showEstimatedValues').checked = savedShowEstimated === 'true';
     }
+    const savedShowGraphOverlay = window.localStorage.getItem('showGraphOverlay');
+    if (savedShowGraphOverlay !== null) {
+        const el = document.getElementById('showGraphOverlay');
+        if (el) el.checked = savedShowGraphOverlay === 'true';
+    }
+    const savedGraphPreserveAspect = window.localStorage.getItem('graphOverlayPreserveAspect');
+    if (savedGraphPreserveAspect !== null) {
+        const el = document.getElementById('graphOverlayPreserveAspect');
+        if (el) el.checked = savedGraphPreserveAspect === 'true';
+    }
+    const savedGraphAspectRatio = window.localStorage.getItem('graphOverlayAspectRatio');
+    if (savedGraphAspectRatio) {
+        const el = document.getElementById('graphOverlayAspectRatio');
+        if (el) el.value = savedGraphAspectRatio;
+    }
+    graphOverlay.syncControlsUI();
 } catch {}
 
 initAll();
@@ -1904,6 +1970,31 @@ document.getElementById('fileInputButton').addEventListener('click', () => fileI
         lines.updateLabels();
     });
     document.getElementById('showOcrDebug')?.addEventListener('change', ocrDebug.update);
+    document.getElementById('showGraphOverlay')?.addEventListener('change', () => {
+        try {
+            window.localStorage.setItem('showGraphOverlay', preferences.showGraphOverlay().toString());
+        } catch {}
+        graphOverlay.syncControlsUI();
+        graphOverlay.update();
+    });
+    document.getElementById('graphOverlayPreserveAspect')?.addEventListener('change', () => {
+        try {
+            window.localStorage.setItem('graphOverlayPreserveAspect', preferences.graphOverlayPreserveAspect().toString());
+        } catch {}
+        graphOverlay.syncControlsUI();
+        graphOverlay.update();
+    });
+    document.getElementById('graphOverlayAspectRatio')?.addEventListener('change', () => {
+        try {
+            window.localStorage.setItem('graphOverlayAspectRatio', preferences.graphOverlayAspectRatio());
+        } catch {}
+        graphOverlay.update();
+    });
+    for (const axisInputId of ['SPLHigher', 'SPLLower', 'FRHigher', 'FRLower']) {
+        const el = document.getElementById(axisInputId);
+        el?.addEventListener('input', graphOverlay.update);
+        el?.addEventListener('change', graphOverlay.update);
+    }
 
     document.getElementById('buttonSection').addEventListener('pointerdown', (e) => {
         const t = e.target, p = t.parentNode;
@@ -2053,6 +2144,7 @@ image.addEventListener('load', () => {
     }
     lines.updateLineWidth();
     ocrDebug.update();
+    graphOverlay.update();
 });
 
 image.addEventListener('error', () => {
@@ -2060,6 +2152,7 @@ image.addEventListener('error', () => {
         for (const img of imageQueue.currentlySelected()) imageQueue.deleteImage(img);
         void createPopup("Error loading this image, it may be malformed");
         ocrDebug.clear();
+        graphOverlay.clear();
     }
 });
 
@@ -2198,6 +2291,7 @@ function initAll() {
     graphs.clearTracePath();
     ocrDebug.clear();
     ocrDebug.hide();
+    graphOverlay.clear();
     image.src = '';
 }
 

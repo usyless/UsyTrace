@@ -101,7 +101,7 @@ let changeTimer = null;
 const changedFiles = new Set();
 
 try {
-    watch(common.SRC_DIR, { recursive: true }, (eventType, filename) => {
+    const onWatchChange = (eventType, filename) => {
         if (!filename) return;
         changedFiles.add(filename);
 
@@ -127,7 +127,9 @@ try {
                 console.error('[Watch Rebuild Error]', err);
             }
         }, 150);
-    });
+    };
+    watch(common.SRC_DIR, { recursive: true }, onWatchChange);
+    watch(common.SHARED_DIR, { recursive: true }, onWatchChange);
 } catch (err) {
     console.warn('[Watch] Failed to initialize recursive file watcher:', err.message);
 }

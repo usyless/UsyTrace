@@ -1,11 +1,16 @@
 name: Build and push latest main to pages
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
     paths:
       - 'src/**'
+      - 'shared/**'
+      - 'graph/**'
+      - 'scripts/**'
+      - 'CMakeLists.txt'
       - '.github/**'
 
 jobs:
@@ -20,7 +25,7 @@ jobs:
         ref: main
         persist-credentials: false
 
-    - name: Check if recompile needed
+    - name: Check which apps need rebuild/deploy
       uses: dorny/paths-filter@v4
       id: changes
       with:
@@ -30,11 +35,18 @@ jobs:
             - '.github/workflows/main.yml'
             - 'src/wasm/**'
             - 'CMakeLists.txt'
-
-    # # Force re-compilation temporarily
-    # - name: Set recompile output
-    #   id: changes
-    #   run: echo "recompile=true" >> $GITHUB_OUTPUT
+          trace:
+            - 'src/**'
+            - 'shared/**'
+            - 'scripts/**'
+            - 'CMakeLists.txt'
+            - '.github/workflows/main.yml'
+          graph:
+            - 'graph/**'
+            - 'shared/**'
+            - 'scripts/build.js'
+            - 'scripts/common.js'
+            - '.github/workflows/main.yml'
 
     - name: Set up Emscripten
       if: steps.changes.outputs.recompile == 'true'
@@ -43,7 +55,7 @@ jobs:
         cd emsdk
         ./emsdk install 7.0.0
         ./emsdk activate 7.0.0
-    
+
     - name: Install newer CMake version
       if: steps.changes.outputs.recompile == 'true'
       run: |
@@ -55,6 +67,7 @@ jobs:
         echo "$(pwd)/cmake/bin" >> $GITHUB_PATH
 
     - name: Download Tesseract
+      if: steps.changes.outputs.trace == 'true' || github.event_name == 'workflow_dispatch'
       working-directory: usytrace
       run: |
         npm run download
@@ -66,23 +79,19 @@ jobs:
         cd ./usytrace
         npm run build
 
-    - name: Minify js
-      if: steps.changes.outputs.recompile == 'false'
+    - name: Build UsyTrace JS, CSS, and static files
+      if: steps.changes.outputs.recompile == 'false' && (steps.changes.outputs.trace == 'true' || github.event_name == 'workflow_dispatch')
       working-directory: usytrace
       run: |
         npm run build:js
-
-    - name: Minify css
-      if: steps.changes.outputs.recompile == 'false'
-      working-directory: usytrace
-      run: |
         npm run build:css
-    
-    - name: Copy all other distributables
-      if: steps.changes.outputs.recompile == 'false'
+        npm run build:dist
+
+    - name: Stage UsyGraph static files
+      if: steps.changes.outputs.recompile == 'false' && (steps.changes.outputs.graph == 'true' || github.event_name == 'workflow_dispatch')
       working-directory: usytrace
       run: |
-        npm run build:dist
+        npm run build:graph
 
     - name: Checkout github pages repo
       uses: actions/checkout@v7
@@ -92,30 +101,39 @@ jobs:
         path: usyless.github.io
         ref: main
         persist-credentials: true
-    
-    - name: Make copy of previous wasm
-      if: steps.changes.outputs.recompile == 'false'
-      run: |
-        mkdir usytrace_temp
-        mv usyless.github.io/trace/usytrace.js usytrace_temp/
-        mv usyless.github.io/trace/usytrace.wasm usytrace_temp/
 
-    - name: Move built files to pages repo
+    - name: Update trace files in pages repo
+      if: steps.changes.outputs.trace == 'true' || github.event_name == 'workflow_dispatch'
       run: |
+        if [ "${{ steps.changes.outputs.recompile }}" = "false" ]; then
+          mkdir -p usytrace_temp
+          mv usyless.github.io/trace/usytrace.js usytrace_temp/
+          mv usyless.github.io/trace/usytrace.wasm usytrace_temp/
+        fi
+        mkdir -p usyless.github.io/trace
         rm -rf usyless.github.io/trace/*
         cp -rf usytrace/dist/* usyless.github.io/trace/
+        if [ "${{ steps.changes.outputs.recompile }}" = "false" ]; then
+          mv usytrace_temp/usytrace.js usyless.github.io/trace/
+          mv usytrace_temp/usytrace.wasm usyless.github.io/trace/
+        fi
 
-    - name: Move previous wasm back into repo
-      if: steps.changes.outputs.recompile == 'false'
+    - name: Update graph files in pages repo
+      if: steps.changes.outputs.graph == 'true' || github.event_name == 'workflow_dispatch'
       run: |
-        mv usytrace_temp/usytrace.js usyless.github.io/trace/
-        mv usytrace_temp/usytrace.wasm usyless.github.io/trace/
-    
+        mkdir -p usyless.github.io/graph
+        rm -rf usyless.github.io/graph/*
+        cp -rf usytrace/dist-graph/* usyless.github.io/graph/
+
     - name: Commit and push
       working-directory: usyless.github.io
       run: |
         git config --global user.name 'usy [github actions]'
         git config --global user.email 'github-actions@github.com'
-        git add trace
-        git commit -m 'Update trace from usytrace'
-        git push
+        git add trace graph
+        if git diff --cached --quiet; then
+          echo "No changes to deploy."
+        else
+          git commit -m 'Update trace/graph from UsyTrace monorepo'
+          git push
+        fi

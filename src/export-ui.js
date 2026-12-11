@@ -2,36 +2,8 @@
 
 import { createPopup, clearPopups } from "./popups.js";
 import { INPUT_COMPENSATION } from "./compensation.js";
-
-const SVG_NS = 'http://www.w3.org/2000/svg';
-
-/**
- * @param {string} tag
- * @param {!Object<string, string|number>=} attrs
- * @return {!SVGElement}
- */
-function svgEl(tag, attrs = {}) {
-    const el = /** @type {!SVGElement} */ (document.createElementNS(SVG_NS, tag));
-    for (const key of Object.keys(attrs)) {
-        el.setAttribute(key, String(attrs[key]));
-    }
-    return el;
-}
-
-/**
- * @param {number} f
- * @return {string}
- */
-function fmtFreq(f) {
-    if (f >= 1000) {
-        const k = f / 1000;
-        return Math.abs(k - Math.round(k)) < 1e-6 ? `${Math.round(k)}k` : `${Number(k.toFixed(1))}k`;
-    }
-    if (f < 10 && Math.abs(f - Math.round(f)) > 1e-6) {
-        return `${Number(f.toFixed(1))}`;
-    }
-    return `${Math.round(f)}`;
-}
+import { parseFRData, applySmoothing, formatCurveExport } from "../shared/fr-dsp.js";
+import { SVG_NS, renderFRPreviewSVG } from "../shared/fr-graph-core.js";
 
 /**
  * Parses exported frequency/dB text from WASM into [{freq, db}] points.
@@ -39,21 +11,7 @@ function fmtFreq(f) {
  * @return {!Array<{freq: number, db: number}>}
  */
 export function parseExportPoints(text) {
-    if (typeof text !== 'string' || !text) return [];
-    const points = [];
-    const lines = text.split(/\r?\n/);
-    for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (!line || line.startsWith('*') || line.startsWith('#') || line.startsWith('//')) continue;
-        const parts = line.split(/[\s,;]+/).filter(Boolean);
-        if (parts.length < 2) continue;
-        const freq = Number(parts[0]);
-        const db = Number(parts[1]);
-        if (!Number.isFinite(freq) || freq <= 0 || !Number.isFinite(db)) continue;
-        points.push({ freq, db });
-    }
-    points.sort((a, b) => a.freq - b.freq);
-    return points;
+    return parseFRData(text);
 }
 
 /**
@@ -63,41 +21,7 @@ export function parseExportPoints(text) {
  * @return {!Array<{freq: number, db: number}>}
  */
 export function applyOctaveSmoothing(points, octaveFraction) {
-    if (!points || points.length < 3 || !octaveFraction || octaveFraction <= 0) {
-        return points.map(p => ({ freq: p.freq, db: p.db }));
-    }
-    const n = points.length;
-    const log2Freqs = new Float64Array(n);
-    for (let i = 0; i < n; i++) {
-        log2Freqs[i] = Math.log2(points[i].freq);
-    }
-    const sigma = octaveFraction / 2.35482;
-    const invTwoSigmaSq = 1 / (2 * sigma * sigma);
-    const maxDist = sigma * 3.0;
-    const out = new Array(n);
-
-    for (let i = 0; i < n; i++) {
-        const f0 = log2Freqs[i];
-        let wSum = 0;
-        let vSum = 0;
-
-        for (let j = i; j >= 0; j--) {
-            const d = f0 - log2Freqs[j];
-            if (d > maxDist) break;
-            const w = Math.exp(-d * d * invTwoSigmaSq);
-            wSum += w;
-            vSum += w * points[j].db;
-        }
-        for (let j = i + 1; j < n; j++) {
-            const d = log2Freqs[j] - f0;
-            if (d > maxDist) break;
-            const w = Math.exp(-d * d * invTwoSigmaSq);
-            wSum += w;
-            vSum += w * points[j].db;
-        }
-        out[i] = { freq: points[i].freq, db: wSum > 0 ? vSum / wSum : points[i].db };
-    }
-    return out;
+    return /** @type {!Array<{freq: number, db: number}>} */ (applySmoothing(points, octaveFraction, ['db']));
 }
 
 /**
@@ -108,197 +32,13 @@ export function applyOctaveSmoothing(points, octaveFraction) {
  * @return {string}
  */
 export function formatExportText(points, format, decimals) {
-    const dec = Math.max(0, Math.min(6, Number(decimals) || 2));
-    const lines = [];
-    if (format === 'rew') {
-        lines.push('* Exported by UsyTrace');
-        lines.push('* Freq(Hz) SPL(dB)');
-    }
-    const sep = format === 'csv' ? ', ' : format === 'txt-tab' ? '\t' : ' ';
-    for (let i = 0; i < points.length; i++) {
-        const p = points[i];
-        lines.push(`${p.freq.toFixed(dec)}${sep}${p.db.toFixed(dec)}`);
-    }
-    return lines.join('\n') + (lines.length ? '\n' : '');
-}
-
-/**
- * Generates logarithmic X-axis ticks for [minFreq, maxFreq].
- * @param {number} minFreq
- * @param {number} maxFreq
- * @return {!Array<{freq: number, isMajor: boolean, isDecade: boolean}>}
- */
-function generateLogXTicks(minFreq, maxFreq) {
-    const ticks = [];
-    const safeMin = Math.max(0.1, minFreq);
-    const safeMax = Math.max(safeMin * 1.1, maxFreq);
-    const startExp = Math.floor(Math.log10(safeMin));
-    const endExp = Math.ceil(Math.log10(safeMax));
-
-    for (let exp = startExp; exp <= endExp; exp++) {
-        const base = Math.pow(10, exp);
-        for (let m = 1; m <= 9; m++) {
-            const f = m * base;
-            if (f < safeMin * 0.999 || f > safeMax * 1.001) continue;
-            const isDecade = m === 1;
-            const isMajor = m === 1 || m === 2 || m === 5;
-            ticks.push({ freq: f, isMajor, isDecade });
-        }
-    }
-    return ticks;
-}
-
-/**
- * Renders a logarithmic-frequency SVG preview of the traced/exported FR.
- * @param {!SVGSVGElement} svg
- * @param {!Array<{points: !Array<{freq: number, db: number}>, color: string, width: number, dashed: boolean, opacity: number}>} curves
- * @param {number} minFreq
- * @param {number} maxFreq
- * @param {string} emptyText
- */
-function renderFRPreviewSVG(svg, curves, minFreq, maxFreq, emptyText) {
-    const width = 540;
-    const height = 200;
-    const padLeft = 42;
-    const padRight = 14;
-    const padTop = 14;
-    const padBottom = 26;
-    const plotW = width - padLeft - padRight;
-    const plotH = height - padTop - padBottom;
-
-    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-    svg.innerHTML = '';
-
-    const clipId = `ut-fr-clip-${Math.random().toString(36).slice(2, 8)}`;
-    const defs = svgEl('defs');
-    const cp = svgEl('clipPath', { 'id': clipId });
-    cp.appendChild(svgEl('rect', { 'x': padLeft, 'y': padTop, 'width': plotW, 'height': plotH }));
-    defs.appendChild(cp);
-    svg.appendChild(defs);
-
-    svg.appendChild(svgEl('rect', { 'x': 0, 'y': 0, 'width': width, 'height': height, 'class': 'svg-bg-outer', 'rx': 6 }));
-    svg.appendChild(svgEl('rect', { 'x': padLeft, 'y': padTop, 'width': plotW, 'height': plotH, 'class': 'svg-bg-plot' }));
-
-    const safeMin = Number.isFinite(minFreq) && minFreq > 0 ? minFreq : 20;
-    const safeMax = Number.isFinite(maxFreq) && maxFreq > safeMin ? maxFreq : Math.max(20000, safeMin * 2);
-    const logMin = Math.log10(safeMin);
-    const logMax = Math.log10(safeMax);
-
-    let minDb = Infinity;
-    let maxDb = -Infinity;
-    for (let ci = 0; ci < curves.length; ci++) {
-        const pts = curves[ci].points;
-        for (let i = 0; i < pts.length; i++) {
-            const p = pts[i];
-            if (p.freq < safeMin || p.freq > safeMax) continue;
-            if (Number.isFinite(p.db)) {
-                if (p.db < minDb) minDb = p.db;
-                if (p.db > maxDb) maxDb = p.db;
-            }
-        }
-    }
-
-    let yCenter = 0;
-    let yRange = 40;
-    if (Number.isFinite(minDb) && Number.isFinite(maxDb)) {
-        yCenter = Math.round(((minDb + maxDb) * 0.5) / 5) * 5;
-        const span = Math.max(12, maxDb - minDb + 8);
-        yRange = Math.max(20, Math.min(120, Math.ceil(span / 10) * 10));
-    }
-
-    const yMin = yCenter - yRange * 0.5;
-    const yMax = yCenter + yRange * 0.5;
-
-    const freqToX = (f) => {
-        const t = (Math.log10(Math.max(1e-6, f)) - logMin) / (logMax - logMin);
-        return padLeft + t * plotW;
-    };
-    const dbToY = (db) => {
-        const t = (db - yMin) / (yMax - yMin);
-        return padTop + (1 - t) * plotH;
-    };
-
-    // Grid X
-    const gridG = svgEl('g');
-    const xTicks = generateLogXTicks(safeMin, safeMax);
-    let lastLabelRight = -Infinity;
-    for (let i = 0; i < xTicks.length; i++) {
-        const tick = xTicks[i];
-        if (!tick.isMajor) continue;
-        const x = freqToX(tick.freq);
-        gridG.appendChild(svgEl('line', {
-            'x1': x, 'y1': padTop, 'x2': x, 'y2': padTop + plotH,
-            'class': tick.isDecade ? 'svg-grid-major' : 'svg-grid-minor'
-        }));
-        const label = fmtFreq(tick.freq);
-        const approxW = label.length * 6.5;
-        if (x - approxW / 2 > lastLabelRight + 5) {
-            const lbl = svgEl('text', { 'x': x, 'y': padTop + plotH + 14, 'class': 'svg-tick-x' });
-            lbl.textContent = label;
-            gridG.appendChild(lbl);
-            lastLabelRight = x + approxW / 2;
-        }
-    }
-
-    // Grid Y
-    const yStep = yRange <= 24 ? 4 : yRange <= 50 ? 5 : yRange <= 90 ? 10 : 20;
-    const firstY = Math.ceil(yMin / yStep) * yStep;
-    for (let db = firstY; db <= yMax + 1e-6; db += yStep) {
-        const y = dbToY(db);
-        gridG.appendChild(svgEl('line', {
-            'x1': padLeft, 'y1': y, 'x2': padLeft + plotW, 'y2': y,
-            'class': Math.abs(db) < 1e-6 ? 'svg-grid-strong' : 'svg-grid-minor'
-        }));
-        const lbl = svgEl('text', { 'x': padLeft - 6, 'y': y, 'class': 'svg-tick-y' });
-        lbl.textContent = `${Math.round(db)}`;
-        gridG.appendChild(lbl);
-    }
-    svg.appendChild(gridG);
-
-    // Curves
-    const curvesG = svgEl('g', { 'clip-path': `url(#${clipId})` });
-    let drawnAny = false;
-    for (let ci = 0; ci < curves.length; ci++) {
-        const c = curves[ci];
-        if (!c.points || c.points.length < 2) continue;
-        let d = '';
-        for (let i = 0; i < c.points.length; i++) {
-            const p = c.points[i];
-            if (!Number.isFinite(p.freq) || !Number.isFinite(p.db) || p.freq <= 0) continue;
-            const x = freqToX(p.freq).toFixed(2);
-            const y = dbToY(p.db).toFixed(2);
-            d += (d === '' ? `M${x},${y}` : `L${x},${y}`);
-        }
-        if (!d) continue;
-        drawnAny = true;
-        const attrs = {
-            'd': d,
-            'fill': 'none',
-            'stroke': c.color,
-            'stroke-width': c.width,
-            'stroke-linejoin': 'round',
-            'stroke-linecap': 'round',
-            'opacity': c.opacity
-        };
-        if (c.dashed) attrs['stroke-dasharray'] = '5 4';
-        curvesG.appendChild(svgEl('path', attrs));
-    }
-    svg.appendChild(curvesG);
-
-    if (!drawnAny && emptyText) {
-        const msg = svgEl('text', {
-            'x': padLeft + plotW * 0.5,
-            'y': padTop + plotH * 0.5,
-            'class': 'svg-empty-sub'
-        });
-        msg.textContent = emptyText;
-        svg.appendChild(msg);
-    }
-
-    svg.appendChild(svgEl('rect', {
-        'x': padLeft, 'y': padTop, 'width': plotW, 'height': plotH, 'class': 'svg-plot-border'
-    }));
+    return formatCurveExport(points, {
+        format,
+        decimals: Math.max(0, Math.min(6, Number(decimals) || 2)),
+        appName: 'UsyTrace',
+        includeHeader: false,
+        csvSeparator: ', '
+    });
 }
 
 /**
@@ -539,7 +279,11 @@ export function openExportTraceModal(initialExportText, callbacks) {
 
         const minF = parseFloat(minFreqInput.value) || 20;
         const maxF = parseFloat(maxFreqInput.value) || 20000;
-        renderFRPreviewSVG(previewSvg, curves, minF, maxF, 'No points in selected range');
+        renderFRPreviewSVG(previewSvg, curves, {
+            minFreq: minF,
+            maxFreq: maxF,
+            emptyText: 'No points in selected range'
+        });
 
         if (exportedPoints.length >= 2) {
             const f0 = exportedPoints[0].freq.toFixed(1);

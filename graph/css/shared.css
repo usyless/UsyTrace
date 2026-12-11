@@ -1,0 +1,155 @@
+:root {
+    color-scheme: dark;
+    --primary: #121313;
+    --secondary: #1d1e20;
+    --tertiary: #2f3135;
+    --quaternary: #3d3e44;
+    --text-primary: #dfdfdf;
+    --disabled: #4d4d4d;
+    --highlight: #b396e4;
+    --highlight-shadow: rgba(179, 150, 228, 0.45);
+    --highlight-fill: rgba(179, 150, 228, 0.12);
+
+    --radius-smaller: 5px;
+    --radius: 10px;
+    --radius-larger: 15px;
+
+    --spacing: 5px;
+    --spacing-smaller: 3px;
+    --spacing-larger: 8px;
+    --spacing-largest: 12px;
+
+    --border-width: 3px;
+}
+
+html.theme-light {
+    color-scheme: light;
+    --primary: #fff;
+    --secondary: #f2f2f2;
+    --tertiary: #eaeaea;
+    --quaternary: #ddd;
+    --text-primary: #202020;
+    --disabled: #b9b9b9;
+    --highlight: #855cd6;
+    --highlight-shadow: rgba(133, 92, 214, 0.35);
+    --highlight-fill: rgba(133, 92, 214, 0.12);
+}
+
+/* Solarized themes by Ethan Schoonover */
+/* https://ethanschoonover.com/solarized/ */
+
+html.theme-solarized-dark {
+    color-scheme: dark;
+    --primary: #002b36; /* base03 */
+    --secondary: #073642; /* base02 */
+    --tertiary: #0a4f60; /* derived */
+    --quaternary: #0e687e; /* derived */
+    --text-primary: #eee8d5; /* base2 */
+    --disabled: #586e75; /* base01 */
+    --highlight: #268bd2; /* base blue */
+    --highlight-shadow: rgba(38, 139, 210, 0.4);
+    --highlight-fill: rgba(38, 139, 210, 0.12);
+}
+
+html.theme-solarized-light {
+    color-scheme: light;
+    --primary: #fdf6e3; /* base3 */
+    --secondary: #eee8d5; /* base2 */
+    --tertiary: #d8cebc; /* derived */
+    --quaternary: #bcb197; /* derived */
+    --text-primary: #073642; /* base02 */
+    --disabled: #839496; /* base0 */
+    --highlight: #268bd2; /* base blue */
+    --highlight-shadow: rgba(38, 139, 210, 0.35);
+    --highlight-fill: rgba(38, 139, 210, 0.12);
+}
+
+/* open-sans-latin-400-normal */
+@font-face {
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400;
+    src: url("../assets/fonts/open-sans-latin-400-normal.woff2") format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* open-sans-latin-700-normal */
+@font-face {
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 700;
+    src: url("../assets/fonts/open-sans-latin-700-normal.woff2") format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+* {
+    font-family: 'Open Sans', Arial, sans-serif;
+    box-sizing: border-box;
+}
+
+body {
+    font-size: 14px;
+    position: relative;
+}
+
+button.altButton {
+    background-color: var(--quaternary);
+    border-radius: 0;
+    padding: var(--spacing-smaller) var(--spacing-larger);
+}
+
+@media (hover: hover) {
+    button.altButton:hover {
+        background-color: var(--disabled);
+    }
+}
+
+button.altButton:active {
+    background-color: var(--quaternary);
+}
+
+.standardButton {
+    outline: none;
+    border: none;
+    border-radius: var(--radius);
+    background-color: var(--secondary);
+    cursor: pointer;
+    transition: 0.1s;
+    padding: var(--spacing-larger);
+    color: var(--text-primary);
+}
+
+@media (hover: hover) {
+    .standardButton:hover {
+        background-color: var(--tertiary);
+    }
+}
+
+.standardButton:active {
+    background: var(--quaternary);
+}
+
+:disabled, [disabled] {
+    cursor: not-allowed;
+    color: var(--disabled);
+}
+
+:disabled *, [disabled] * {
+    color: inherit;
+}
+
+@media (hover: hover) {
+    :disabled:hover, [disabled]:hover {
+        background-color: var(--primary);
+    }
+}
+
+.hidden, .hidden * {
+    display: none !important;
+}
+
+.removePointerEvents, .removePointerEvents * {
+    pointer-events: none;
+}

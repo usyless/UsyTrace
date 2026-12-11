@@ -269,6 +269,68 @@ input[type="number"]:focus-visible, select:focus-visible {
     stroke-linejoin: round;
 }
 
+#graphOverlayOptions {
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--spacing-smaller, 4px);
+    padding-left: 10px;
+    border-left: 2px solid var(--tertiary);
+}
+
+#graphOverlay .svg-overlay-plot-bg {
+    fill: rgba(0, 0, 0, 0.14);
+}
+
+#graphOverlay .svg-overlay-border {
+    fill: none;
+    stroke: var(--highlight, #b396e4);
+    stroke-opacity: 0.85;
+    stroke-width: calc(var(--overlayScale, 1) * 1.5px);
+}
+
+#graphOverlay .svg-grid-minor {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.28);
+    stroke-width: calc(var(--overlayScale, 1) * 0.75px);
+}
+
+#graphOverlay .svg-grid-major {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.55);
+    stroke-width: calc(var(--overlayScale, 1) * 1px);
+    filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.85));
+}
+
+#graphOverlay .svg-grid-strong {
+    fill: none;
+    stroke: var(--highlight, #b396e4);
+    stroke-opacity: 0.8;
+    stroke-width: calc(var(--overlayScale, 1) * 1.25px);
+    filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9));
+}
+
+#graphOverlay .svg-tick-x,
+#graphOverlay .svg-tick-y {
+    font-family: 'Open Sans', system-ui, sans-serif;
+    font-weight: 700;
+    font-size: calc(var(--overlayScale, 1) * 12px);
+    fill: #ffffff;
+    paint-order: stroke fill;
+    stroke: rgba(0, 0, 0, 0.92);
+    stroke-width: calc(var(--overlayScale, 1) * 3px);
+    stroke-linejoin: round;
+    user-select: none;
+}
+
+#graphOverlay .svg-tick-x {
+    text-anchor: middle;
+}
+
+#graphOverlay .svg-tick-y {
+    text-anchor: end;
+    dominant-baseline: middle;
+}
+
 .calCore {
     stroke-width: var(--overlayScale, 1);
     filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.95));
