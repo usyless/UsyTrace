@@ -1,4 +1,5 @@
-const cacheName = 'v111-trace';
+const cacheSuffix = '-trace';
+const cacheName = `v112${cacheSuffix}`;
 
 const contentToCache = [
     './favicon.ico',
@@ -29,7 +30,7 @@ self.addEventListener('activate', e => {
         const cacheNames = await caches.keys();
         await Promise.allSettled(
             cacheNames
-                .filter(cn => cn !== cacheName)
+                .filter(cn => cn.endsWith(cacheSuffix) && cn !== cacheName)
                 .map(cn => caches.delete(cn))
         );
         await self.clients.claim();
@@ -41,12 +42,12 @@ self.addEventListener('fetch', (e) => {
     if (!(req.url.startsWith('http:') || req.url.startsWith('https:'))) return;
 
     e.respondWith((async () => {
-        let r = await caches.match(req, {ignoreSearch: true});
+        const cache = await caches.open(cacheName);
+        let r = await cache.match(req, {ignoreSearch: true});
         if (!r) {
             r = await fetch(req);
             if (req.method === 'GET' && r.status === 200) {
                 try {
-                    const cache = await caches.open(cacheName);
                     await cache.put(req, r.clone());
                 } catch (err) {
                     console.warn('Failed to cache resource:', req.url, err);
