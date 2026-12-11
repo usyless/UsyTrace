@@ -478,11 +478,14 @@ test('resampleCurve and formatCurveExport produce requested PPO and formats', ()
     assert.ok(resampled.length >= 115 && resampled.length <= 125);
 
     const csv = formatCurveExport(resampled.slice(0, 3), { format: 'csv', decimals: 3 });
-    assert.ok(csv.startsWith('frequency,raw\n'));
+    assert.ok(csv.startsWith('* Exported from UsyGraph, available at https://usyless.uk/graph\n* Freq(Hz),SPL(dB)\n'));
     assert.ok(csv.includes('20.000,0.000'));
 
     const rew = formatCurveExport(resampled.slice(0, 3), { format: 'rew', decimals: 2, name: 'Test' });
-    assert.ok(rew.startsWith('* Exported from UsyGraph: Test\n'));
+    assert.ok(rew.startsWith('* Exported from UsyGraph: Test, available at https://usyless.uk/graph\n* Freq(Hz) SPL(dB)\n'));
+
+    const traceTab = formatCurveExport(resampled.slice(0, 3), { format: 'txt-tab', decimals: 2, appName: 'UsyTrace' });
+    assert.ok(traceTab.startsWith('* Exported from UsyTrace, available at https://usyless.uk/trace\n* Freq(Hz)\tSPL(dB)\n'));
 });
 
 test('Log sine sweep deconvolution, IR gating, and IR-to-FR roundtrip yields flat response', () => {

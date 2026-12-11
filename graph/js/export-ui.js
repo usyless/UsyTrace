@@ -280,7 +280,9 @@ export function openExportCurveModal(state, initialItemId = '') {
             format: formatSelect.value,
             decimals: Number(decSelect.value) || 2,
             isPreference: currentItem?.kind === 'preference',
-            name: currentItem?.name || ''
+            name: currentItem?.name || '',
+            appName: 'UsyGraph',
+            appUrl: 'https://usyless.uk/graph'
         });
     }
 

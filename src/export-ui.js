@@ -36,7 +36,7 @@ export function formatExportText(points, format, decimals) {
         format,
         decimals: Math.max(0, Math.min(6, Number(decimals) || 2)),
         appName: 'UsyTrace',
-        includeHeader: false,
+        appUrl: 'https://usyless.uk/trace',
         csvSeparator: ', '
     });
 }

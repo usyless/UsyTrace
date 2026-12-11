@@ -128,6 +128,7 @@ export function applySmoothing(points, octFraction, keys = ['db']) {
  *   isPreference: (boolean|undefined),
  *   name: (string|undefined),
  *   appName: (string|undefined),
+ *   appUrl: (string|undefined),
  *   includeHeader: (boolean|undefined),
  *   csvSeparator: (string|undefined)
  * }=} options
@@ -138,56 +139,37 @@ export function formatCurveExport(points, options = {}) {
     const decimals = Number.isInteger(options.decimals) ? Math.max(0, Math.min(6, options.decimals)) : 2;
     const isPref = Boolean(options.isPreference);
     const appName = options.appName || 'UsyGraph';
+    const appUrl = options.appUrl !== undefined
+        ? options.appUrl
+        : (appName === 'UsyTrace' ? 'https://usyless.uk/trace' : 'https://usyless.uk/graph');
     const includeHeader = options.includeHeader !== false;
     const csvSep = options.csvSeparator !== undefined ? options.csvSeparator : ',';
     const lines = [];
 
-    if (format === 'rew') {
-        lines.push(`* Exported from ${appName}${options.name ? `: ${options.name}` : ''}`);
-        lines.push(isPref ? '* Freq(Hz) SPL(dB) Upper(dB) Lower(dB)' : '* Freq(Hz) SPL(dB)');
-        for (let i = 0; i < points.length; i++) {
-            const p = points[i];
-            if (isPref) {
-                lines.push(`${p.freq.toFixed(decimals)} ${p.db.toFixed(decimals)} ${p.upper.toFixed(decimals)} ${p.lower.toFixed(decimals)}`);
-            } else {
-                lines.push(`${p.freq.toFixed(decimals)} ${p.db.toFixed(decimals)}`);
-            }
-        }
+    let sep = csvSep;
+    if (format === 'rew' || format === 'txt-space') {
+        sep = ' ';
     } else if (format === 'tsv' || format === 'txt-tab') {
-        if (includeHeader) {
-            lines.push(isPref ? 'frequency\traw\tupper\tlower' : 'frequency\traw');
-        }
-        for (let i = 0; i < points.length; i++) {
-            const p = points[i];
-            if (isPref) {
-                lines.push(`${p.freq.toFixed(decimals)}\t${p.db.toFixed(decimals)}\t${p.upper.toFixed(decimals)}\t${p.lower.toFixed(decimals)}`);
-            } else {
-                lines.push(`${p.freq.toFixed(decimals)}\t${p.db.toFixed(decimals)}`);
-            }
-        }
-    } else if (format === 'txt-space') {
-        if (includeHeader) {
-            lines.push(isPref ? 'frequency raw upper lower' : 'frequency raw');
-        }
-        for (let i = 0; i < points.length; i++) {
-            const p = points[i];
-            if (isPref) {
-                lines.push(`${p.freq.toFixed(decimals)} ${p.db.toFixed(decimals)} ${p.upper.toFixed(decimals)} ${p.lower.toFixed(decimals)}`);
-            } else {
-                lines.push(`${p.freq.toFixed(decimals)} ${p.db.toFixed(decimals)}`);
-            }
-        }
-    } else {
-        if (includeHeader) {
-            lines.push(isPref ? 'frequency,raw,upper,lower' : 'frequency,raw');
-        }
-        for (let i = 0; i < points.length; i++) {
-            const p = points[i];
-            if (isPref) {
-                lines.push(`${p.freq.toFixed(decimals)}${csvSep}${p.db.toFixed(decimals)}${csvSep}${p.upper.toFixed(decimals)}${csvSep}${p.lower.toFixed(decimals)}`);
-            } else {
-                lines.push(`${p.freq.toFixed(decimals)}${csvSep}${p.db.toFixed(decimals)}`);
-            }
+        sep = '\t';
+    }
+
+    if (includeHeader) {
+        const namePart = options.name ? `: ${options.name}` : '';
+        const urlPart = appUrl ? `, available at ${appUrl}` : '';
+        lines.push(`* Exported from ${appName}${namePart}${urlPart}`);
+        lines.push(
+            isPref
+                ? `* Freq(Hz)${sep}SPL(dB)${sep}Upper(dB)${sep}Lower(dB)`
+                : `* Freq(Hz)${sep}SPL(dB)`
+        );
+    }
+
+    for (let i = 0; i < points.length; i++) {
+        const p = points[i];
+        if (isPref) {
+            lines.push(`${p.freq.toFixed(decimals)}${sep}${p.db.toFixed(decimals)}${sep}${p.upper.toFixed(decimals)}${sep}${p.lower.toFixed(decimals)}`);
+        } else {
+            lines.push(`${p.freq.toFixed(decimals)}${sep}${p.db.toFixed(decimals)}`);
         }
     }
 
