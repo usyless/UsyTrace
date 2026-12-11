@@ -70,11 +70,14 @@ struct ExportString {
 
     constexpr explicit ExportString(const delim_t delim = delim_t::Tab) {
         if (delim == delim_t::Tab) this->delim = "\t";
-        data = ulp::str::concat_strings("* Exported with UsyTrace, available at https://usyless.uk/trace\n* Freq(Hz)", this->delim, "SPL(dB)");
+        ulp::str::overwrite_to(data, "* Exported with UsyTrace, available at https://usyless.uk/trace\n* Freq(Hz)", this->delim, "SPL(dB)");
     }
 
     constexpr void addData(auto&& freq, auto&& spl) {
-        data += ulp::str::concat_strings("\n", std::to_string(freq), delim, std::to_string(spl));
+        data += '\n';
+        data += ulp::str::to_string_view(freq);
+        data += delim;
+        data += ulp::str::to_string_view(spl);
     }
 };
 
