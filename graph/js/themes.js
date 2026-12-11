@@ -3,11 +3,11 @@
 import { createPopup, clearPopups } from './popups.js';
 
 const themes = {
-    default: '➡️💻 Follow system',
-    dark: '🌑 Default dark',
-    light: '☀️ Default light',
-    'solarized-dark': '🟦 Solarized dark',
-    'solarized-light': '🍨 Solarized light'
+    /** @export */ default: '➡️💻 Follow system',
+    /** @export */ dark: '🌑 Default dark',
+    /** @export */ light: '☀️ Default light',
+    /** @export */ 'solarized-dark': '🟦 Solarized dark',
+    /** @export */ 'solarized-light': '🍨 Solarized light'
 };
 
 const currentTheme = () => {
@@ -60,7 +60,7 @@ export function initThemes(onThemeApplied) {
             const btn = document.createElement('button');
             btn.classList.add('standardButton');
             btn.textContent = themes[theme];
-            btn.dataset.theme = theme;
+            btn.dataset['theme'] = theme;
             inner.appendChild(btn);
         }
 
@@ -71,7 +71,7 @@ export function initThemes(onThemeApplied) {
         }
 
         inner.addEventListener('click', (e) => {
-            const theme = e.target.closest('[data-theme]')?.dataset?.theme;
+            const theme = e.target.closest('[data-theme]')?.dataset?.['theme'];
             if (theme) {
                 switchToTheme(theme);
                 clearPopups();

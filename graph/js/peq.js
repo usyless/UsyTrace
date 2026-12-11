@@ -25,11 +25,11 @@ export const WAVELET_127_FREQS = [
 
 /**
  * Computes RBJ Audio EQ Cookbook digital biquad coefficients at sample rate fs.
- * @param {'PK'|'LSQ'|'HSQ'} type
+ * @param {string} type
  * @param {number} freq
  * @param {number} gainDb
  * @param {number} q
- * @param {number} [fs=48000]
+ * @param {number=} fs
  */
 export function computeBiquadCoeffs(type, freq, gainDb, q, fs = DEFAULT_FS) {
     if (
@@ -111,8 +111,8 @@ export function biquadMagnitudeDb(c, freq, fs = DEFAULT_FS) {
 
 /**
  * Precomputes biquad coefficients for all enabled filters in a PEQ bank.
- * @param {Array<{enabled?: boolean, type: string, freq: number, gain: number, q: number}>} filters
- * @param {number} [fs=48000]
+ * @param {!Array<!Object>} filters
+ * @param {number=} fs
  */
 export function compilePEQBank(filters, fs = DEFAULT_FS) {
     const compiled = [];

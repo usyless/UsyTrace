@@ -110,7 +110,8 @@ export async function buildGraphJs(debugMode) {
     run(
         `npx -y google-closure-compiler ` +
         `--language_in=ECMASCRIPT_2020 --language_out=ECMASCRIPT_2020 ` +
-        `--compilation_level SIMPLE ` +
+        `--compilation_level ${debugMode ? "SIMPLE" : "ADVANCED"} ` +
+        `--externs=${common.joinWithGraphQuoted("externs.js")} ` +
         `--js ${jsInputs.join(" ")} ` +
         `--js_output_file ${common.joinWithDistGraphQuoted("main.min.js")}`
     );

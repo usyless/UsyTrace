@@ -569,17 +569,8 @@ const ocrDebug = {
     }
 };
 
-/** @type {HTMLImageElement & {
- * getMouseCoords: (MouseEvent) => any,
- * isValid: () => boolean,
- * saveLines: (any) => void,
- * loadLines: (any) => void,
- * saveExportOptions: (any) => void,
- * loadExportOptions: (any) => void,
- * saveImage: () => void,
- * loadImage: () => void
- }} */
-const image = document.getElementById('uploadedImage');
+/** @type {!HTMLImageElement} */
+const image = /** @type {!HTMLImageElement} */ (document.getElementById('uploadedImage'));
 image.getMouseCoords = (e) => {
     const r = image.getBoundingClientRect(), x = e.clientX, y = e.clientY;
     return {
@@ -1895,8 +1886,14 @@ document.getElementById('fileInputButton').addEventListener('click', () => fileI
     document.addEventListener('paste', (e) => {
         e.preventDefault();
         const d = new DataTransfer();
-        for (const item of e.clipboardData.items) {
-            if (item.kind === 'file') d.items.add(item.getAsFile());
+        const clipboardData = /** @type {?DataTransfer} */ (/** @type {*} */ (e.clipboardData));
+        if (!clipboardData || !clipboardData.items) return;
+        for (let i = 0; i < clipboardData.items.length; i++) {
+            const item = clipboardData.items[i];
+            if (item.kind === 'file') {
+                const file = item.getAsFile();
+                if (file) d.items.add(file);
+            }
         }
         if (d.files.length > 0) fileInput.loadFiles(d.files);
     });

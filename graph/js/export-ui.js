@@ -14,8 +14,8 @@ import { renderFRPreviewSVG } from './svg-preview.js';
 
 /**
  * Opens the Export Frequency Response / Target modal with smoothing, PPO, processing, and format options.
- * @param {import('./state.js').GraphState} state
- * @param {string} [initialItemId='']
+ * @param {!Object} state
+ * @param {string=} initialItemId
  */
 export function openExportCurveModal(state, initialItemId = '') {
     if (state.items.length === 0) {
@@ -158,7 +158,7 @@ export function openExportCurveModal(state, initialItemId = '') {
     procBox.append(chkTilt.wrap, chkComp.wrap, chkNorm.wrap);
 
     // SVG Preview
-    const previewSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const previewSvg = /** @type {!SVGSVGElement} */ (document.createElementNS('http://www.w3.org/2000/svg', 'svg'));
     previewSvg.classList.add('toolPreviewSvg');
 
     const statsLine = document.createElement('div');

@@ -19,7 +19,7 @@ import {
     makeLibraryId
 } from './storage.js';
 
-const graphSvg = document.getElementById('graphSvg');
+const graphSvg = /** @type {!SVGSVGElement} */ (document.getElementById('graphSvg'));
 const graph = new FrequencyGraph(graphSvg, state);
 
 // Mobile drawers & backdrop
@@ -167,20 +167,20 @@ function syncSidebarFromState() {
     if (document.activeElement !== yCenterInput) yCenterInput.value = s.yCenter;
 
     for (const btn of yRangePresets.querySelectorAll('button[data-range]')) {
-        if (Number(btn.dataset.range) === Number(s.yRange)) btn.setAttribute('active', '');
+        if (Number(btn.dataset['range']) === Number(s.yRange)) btn.setAttribute('active', '');
         else btn.removeAttribute('active');
     }
 
     if (document.activeElement !== xMinFreqInput) xMinFreqInput.value = s.xMinFreq;
     if (document.activeElement !== xMaxFreqInput) xMaxFreqInput.value = s.xMaxFreq;
     for (const btn of xRangePresets.querySelectorAll('button[data-min][data-max]')) {
-        const match = Number(btn.dataset.min) === Number(s.xMinFreq) && Number(btn.dataset.max) === Number(s.xMaxFreq);
+        const match = Number(btn.dataset['min']) === Number(s.xMinFreq) && Number(btn.dataset['max']) === Number(s.xMaxFreq);
         if (match) btn.setAttribute('active', '');
         else btn.removeAttribute('active');
     }
 
     for (const btn of normModeToggle.querySelectorAll('button[data-mode]')) {
-        if (btn.dataset.mode === s.normMode) btn.setAttribute('active', '');
+        if (btn.dataset['mode'] === s.normMode) btn.setAttribute('active', '');
         else btn.removeAttribute('active');
     }
 
@@ -344,7 +344,7 @@ function renderCurveList() {
     for (const item of state.items) {
         const row = document.createElement('div');
         row.className = 'curveRow';
-        row.dataset.id = item.id;
+        row.dataset['id'] = item.id;
         if (!item.visible) row.classList.add('is-hidden');
 
         // 1. Visibility toggle
@@ -733,7 +733,7 @@ window.addEventListener('drop', async (e) => {
     dragCounter = 0;
     dropOverlay.classList.remove('visible');
     if (e.dataTransfer?.files?.length) {
-        const dropTarget = e.target;
+        const dropTarget = /** @type {?Node} */ (e.target);
         if (dropTarget === targetUploadBtn || targetUploadBtn.contains(dropTarget)) {
             await loadFiles(e.dataTransfer.files, 'target');
         } else if (dropTarget === prefUploadBtn || prefUploadBtn.contains(dropTarget)) {
@@ -755,7 +755,7 @@ yRangeInput.addEventListener('input', () => {
 yRangePresets.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-range]');
     if (!btn) return;
-    state.updateSettings({ yRange: Number(btn.dataset.range) });
+    state.updateSettings({ yRange: Number(btn.dataset['range']) });
 });
 
 yCenterInput.addEventListener('input', () => {
@@ -787,15 +787,15 @@ xRangePresets.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-min][data-max]');
     if (!btn) return;
     state.updateSettings({
-        xMinFreq: Number(btn.dataset.min),
-        xMaxFreq: Number(btn.dataset.max)
+        xMinFreq: Number(btn.dataset['min']),
+        xMaxFreq: Number(btn.dataset['max'])
     });
 });
 
 normModeToggle.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-mode]');
     if (!btn) return;
-    state.updateSettings({ normMode: btn.dataset.mode });
+    state.updateSettings({ normMode: btn.dataset['mode'] });
 });
 
 normFreqInput.addEventListener('input', () => {
@@ -851,7 +851,7 @@ globalCompSelect.addEventListener('change', () => {
     state.setGlobalCompensation(compId, false);
     // Sync per-row compensation dropdowns
     for (const row of curveList.querySelectorAll('.curveRow')) {
-        const item = state.getItem(row.dataset.id);
+        const item = state.getItem(row.dataset['id']);
         const sel = row.querySelector('select');
         if (item && sel) sel.value = item.compensationId || '';
     }
@@ -942,10 +942,10 @@ state.subscribe((reason) => {
 const PENDING_IMPORT_KEY = 'usygraph:pendingImport';
 
 function importExternalTrace(payload) {
-    if (!payload || typeof payload.text !== 'string') return false;
-    const pts = parseFRData(payload.text);
+    if (!payload || typeof payload['text'] !== 'string') return false;
+    const pts = parseFRData(payload['text']);
     if (pts.length < 2) return false;
-    const name = (typeof payload.name === 'string' && payload.name.trim()) ? payload.name.trim() : 'trace.csv';
+    const name = (typeof payload['name'] === 'string' && payload['name'].trim()) ? payload['name'].trim() : 'trace.csv';
     state.addFrequencyResponse(name, pts);
     return true;
 }
@@ -974,11 +974,11 @@ function initExternalImport() {
             channel.addEventListener('message', (e) => {
                 const msg = e.data;
                 if (!msg || typeof msg !== 'object') return;
-                if (msg.type === 'ping') {
-                    channel.postMessage({ type: 'pong', id: msg.id });
-                } else if (msg.type === 'import') {
+                if (msg['type'] === 'ping') {
+                    channel.postMessage({ 'type': 'pong', 'id': msg['id'] });
+                } else if (msg['type'] === 'import') {
                     if (importExternalTrace(msg)) {
-                        channel.postMessage({ type: 'ack', id: msg.id });
+                        channel.postMessage({ 'type': 'ack', 'id': msg['id'] });
                     }
                 }
             });
@@ -989,7 +989,7 @@ function initExternalImport() {
 
     window.addEventListener('message', (e) => {
         const msg = e.data;
-        if (msg && msg.type === 'usygraph-import' && typeof msg.text === 'string') {
+        if (msg && msg['type'] === 'usygraph-import' && typeof msg['text'] === 'string') {
             importExternalTrace(msg);
         }
     });

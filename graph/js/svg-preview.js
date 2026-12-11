@@ -7,11 +7,18 @@ export { renderFRPreviewSVG };
 /**
  * Renders an interactive SVG Impulse Response waveform with draggable Start Gate and End Gate handles.
  *
- * @param {SVGSVGElement} svg
- * @param {Float32Array} ir
+ * @param {!SVGSVGElement} svg
+ * @param {!Float32Array} ir
  * @param {number} sampleRate
- * @param {{ peakIndex: number, startMs: number, endMs: number, viewStartMs: number, viewEndMs: number, taperMs?: number }} gateState
- * @param {(next: { startMs: number, endMs: number }) => void} [onGateChange]
+ * @param {{
+ *   peakIndex: number,
+ *   startMs: number,
+ *   endMs: number,
+ *   viewStartMs: number,
+ *   viewEndMs: number,
+ *   taperMs: (number|undefined)
+ * }} gateState
+ * @param {function({startMs: number, endMs: number, dragging: boolean}): void=} onGateChange
  */
 export function renderIRWaveformSVG(svg, ir, sampleRate, gateState, onGateChange) {
     if (!svg || !ir || !ir.length || !sampleRate) return;
@@ -32,19 +39,19 @@ export function renderIRWaveformSVG(svg, ir, sampleRate, gateState, onGateChange
 
     const clipId = `ir-wave-clip-${Math.random().toString(36).slice(2, 8)}`;
     const defs = svgEl('defs');
-    const cp = svgEl('clipPath', { id: clipId });
-    cp.appendChild(svgEl('rect', { x: pad.left, y: pad.top, width: plotW, height: plotH }));
+    const cp = svgEl('clipPath', { 'id': clipId });
+    cp.appendChild(svgEl('rect', { 'x': pad.left, 'y': pad.top, 'width': plotW, 'height': plotH }));
     defs.appendChild(cp);
     svg.appendChild(defs);
 
     // Background
-    svg.appendChild(svgEl('rect', { x: 0, y: 0, width, height, class: 'svg-bg-outer', rx: 6 }));
-    svg.appendChild(svgEl('rect', { x: pad.left, y: pad.top, width: plotW, height: plotH, class: 'svg-bg-plot' }));
+    svg.appendChild(svgEl('rect', { 'x': 0, 'y': 0, 'width': width, 'height': height, 'class': 'svg-bg-outer', 'rx': 6 }));
+    svg.appendChild(svgEl('rect', { 'x': pad.left, 'y': pad.top, 'width': plotW, 'height': plotH, 'class': 'svg-bg-plot' }));
 
     // Horizontal center line (0 amplitude)
     const midY = pad.top + plotH * 0.5;
     svg.appendChild(svgEl('line', {
-        x1: pad.left, y1: midY, x2: pad.left + plotW, y2: midY, class: 'svg-grid-strong'
+        'x1': pad.left, 'y1': midY, 'x2': pad.left + plotW, 'y2': midY, 'class': 'svg-grid-strong'
     }));
 
     // Time grid ticks
@@ -58,20 +65,20 @@ export function renderIRWaveformSVG(svg, ir, sampleRate, gateState, onGateChange
         const x = msToX(t);
         const isZero = Math.abs(t) < 1e-6;
         svg.appendChild(svgEl('line', {
-            x1: x, y1: pad.top, x2: x, y2: pad.top + plotH,
-            class: isZero ? 'svg-grid-major' : 'svg-grid-minor'
+            'x1': x, 'y1': pad.top, 'x2': x, 'y2': pad.top + plotH,
+            'class': isZero ? 'svg-grid-major' : 'svg-grid-minor'
         }));
-        const lbl = svgEl('text', { x, y: pad.top + plotH + 14, class: 'svg-tick-x' });
+        const lbl = svgEl('text', { 'x': x, 'y': pad.top + plotH + 14, 'class': 'svg-tick-x' });
         lbl.textContent = `${Math.abs(t) < 1e-6 ? '0' : Number(t.toFixed(1))}ms`;
         svg.appendChild(lbl);
     }
 
     // Y labels
-    const topLbl = svgEl('text', { x: pad.left - 6, y: pad.top + 6, class: 'svg-tick-y' });
+    const topLbl = svgEl('text', { 'x': pad.left - 6, 'y': pad.top + 6, 'class': 'svg-tick-y' });
     topLbl.textContent = '+1';
-    const zeroLbl = svgEl('text', { x: pad.left - 6, y: midY, class: 'svg-tick-y' });
+    const zeroLbl = svgEl('text', { 'x': pad.left - 6, 'y': midY, 'class': 'svg-tick-y' });
     zeroLbl.textContent = '0';
-    const botLbl = svgEl('text', { x: pad.left - 6, y: pad.top + plotH - 4, class: 'svg-tick-y' });
+    const botLbl = svgEl('text', { 'x': pad.left - 6, 'y': pad.top + plotH - 4, 'class': 'svg-tick-y' });
     botLbl.textContent = '-1';
     svg.append(topLbl, zeroLbl, botLbl);
 
@@ -113,27 +120,27 @@ export function renderIRWaveformSVG(svg, ir, sampleRate, gateState, onGateChange
     const gxEnd = Math.max(pad.left, Math.min(pad.left + plotW, msToX(endMs)));
     if (gxStart > pad.left) {
         waveG.appendChild(svgEl('rect', {
-            x: pad.left, y: pad.top, width: gxStart - pad.left, height: plotH,
-            fill: 'rgba(0,0,0,0.32)'
+            'x': pad.left, 'y': pad.top, 'width': gxStart - pad.left, 'height': plotH,
+            'fill': 'rgba(0,0,0,0.32)'
         }));
     }
     if (gxEnd < pad.left + plotW) {
         waveG.appendChild(svgEl('rect', {
-            x: gxEnd, y: pad.top, width: pad.left + plotW - gxEnd, height: plotH,
-            fill: 'rgba(0,0,0,0.32)'
+            'x': gxEnd, 'y': pad.top, 'width': pad.left + plotW - gxEnd, 'height': plotH,
+            'fill': 'rgba(0,0,0,0.32)'
         }));
     }
     waveG.appendChild(svgEl('rect', {
-        x: gxStart, y: pad.top, width: Math.max(0, gxEnd - gxStart), height: plotH,
-        fill: 'var(--highlight-fill, rgba(179,150,228,0.14))'
+        'x': gxStart, 'y': pad.top, 'width': Math.max(0, gxEnd - gxStart), 'height': plotH,
+        'fill': 'var(--highlight-fill, rgba(179,150,228,0.14))'
     }));
 
     // Waveform path
     if (pathD) {
         waveG.appendChild(svgEl('path', {
-            d: pathD,
-            fill: 'none',
-            stroke: 'var(--highlight, #b396e4)',
+            'd': pathD,
+            'fill': 'none',
+            'stroke': 'var(--highlight, #b396e4)',
             'stroke-width': 1.2
         }));
     }
@@ -148,29 +155,29 @@ export function renderIRWaveformSVG(svg, ir, sampleRate, gateState, onGateChange
         [msToX(endMs), midY]
     ].map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
     waveG.appendChild(svgEl('polyline', {
-        points: envPoints,
-        fill: 'none',
-        stroke: '#56d4c8',
+        'points': envPoints,
+        'fill': 'none',
+        'stroke': '#56d4c8',
         'stroke-width': 1.2,
         'stroke-dasharray': '3 3',
-        opacity: 0.75
+        'opacity': 0.75
     }));
 
     // Gate lines
     waveG.appendChild(svgEl('line', {
-        x1: gxStart, y1: pad.top, x2: gxStart, y2: pad.top + plotH,
-        stroke: '#4cd964', 'stroke-width': 2
+        'x1': gxStart, 'y1': pad.top, 'x2': gxStart, 'y2': pad.top + plotH,
+        'stroke': '#4cd964', 'stroke-width': 2
     }));
     waveG.appendChild(svgEl('line', {
-        x1: gxEnd, y1: pad.top, x2: gxEnd, y2: pad.top + plotH,
-        stroke: '#ff6b6b', 'stroke-width': 2
+        'x1': gxEnd, 'y1': pad.top, 'x2': gxEnd, 'y2': pad.top + plotH,
+        'stroke': '#ff6b6b', 'stroke-width': 2
     }));
 
     svg.appendChild(waveG);
 
     // Plot border
     svg.appendChild(svgEl('rect', {
-        x: pad.left, y: pad.top, width: plotW, height: plotH, class: 'svg-plot-border'
+        'x': pad.left, 'y': pad.top, 'width': plotW, 'height': plotH, 'class': 'svg-plot-border'
     }));
 
     // Draggable handles for Start & End gate
@@ -185,17 +192,17 @@ export function renderIRWaveformSVG(svg, ir, sampleRate, gateState, onGateChange
         };
 
         const makeHandle = (x, color, role, label) => {
-            const g = svgEl('g', { style: 'cursor: ew-resize; touch-action: none;' });
+            const g = svgEl('g', { 'style': 'cursor: ew-resize; touch-action: none;' });
             // Full-height invisible hit target along the gate line for easy grabbing
             g.appendChild(svgEl('rect', {
-                x: x - 7, y: pad.top, width: 14, height: plotH, fill: 'transparent'
+                'x': x - 7, 'y': pad.top, 'width': 14, 'height': plotH, 'fill': 'transparent'
             }));
             g.appendChild(svgEl('rect', {
-                x: x - 6, y: pad.top, width: 12, height: 18, rx: 3, fill: color
+                'x': x - 6, 'y': pad.top, 'width': 12, 'height': 18, 'rx': 3, 'fill': color
             }));
             const txt = svgEl('text', {
-                x, y: pad.top + 12,
-                fill: '#111', 'font-size': 9, 'font-weight': 700, 'text-anchor': 'middle',
+                'x': x, 'y': pad.top + 12,
+                'fill': '#111', 'font-size': 9, 'font-weight': 700, 'text-anchor': 'middle',
                 'pointer-events': 'none'
             });
             txt.textContent = label;
@@ -281,21 +288,21 @@ export function renderLevelMeterSVG(svg, rmsDb = -60, peakDb = -60) {
     const rmsW = norm(rmsDb) * width;
     const peakX = norm(peakDb) * width;
 
-    svg.appendChild(svgEl('rect', { x: 0, y: 2, width, height: 14, rx: 4, class: 'svg-bg-plot' }));
+    svg.appendChild(svgEl('rect', { 'x': 0, 'y': 2, 'width': width, 'height': 14, 'rx': 4, 'class': 'svg-bg-plot' }));
 
     const fill = peakDb > -1.5 ? '#ff5555' : peakDb > -12 ? '#f1fa8c' : '#50fa7b';
     if (rmsW > 0.5) {
-        svg.appendChild(svgEl('rect', { x: 0, y: 2, width: rmsW, height: 14, rx: 4, fill, opacity: 0.85 }));
+        svg.appendChild(svgEl('rect', { 'x': 0, 'y': 2, 'width': rmsW, 'height': 14, 'rx': 4, 'fill': fill, 'opacity': 0.85 }));
     }
     if (peakX > 1) {
         svg.appendChild(svgEl('line', {
-            x1: peakX, y1: 2, x2: peakX, y2: 16,
-            stroke: peakDb > -1.5 ? '#ff3333' : '#ffffff', 'stroke-width': 2
+            'x1': peakX, 'y1': 2, 'x2': peakX, 'y2': 16,
+            'stroke': peakDb > -1.5 ? '#ff3333' : '#ffffff', 'stroke-width': 2
         }));
     }
 
     const txt = svgEl('text', {
-        x: width - 6, y: 12, 'font-size': 9.5, 'text-anchor': 'end', fill: 'var(--text-primary)'
+        'x': width - 6, 'y': 12, 'font-size': 9.5, 'text-anchor': 'end', 'fill': 'var(--text-primary)'
     });
     txt.textContent = peakDb <= -59 ? '-∞ dBFS' : `${peakDb.toFixed(1)} dBFS`;
     svg.appendChild(txt);

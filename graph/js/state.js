@@ -7,23 +7,23 @@ import { getDistinctColor, DEFAULT_TARGET_COLOR, DEFAULT_PREFERENCE_COLOR } from
 const STORAGE_KEY = 'usygraph_settings_v1';
 
 export const DEFAULT_SETTINGS = {
-    yRange: 50,
-    yCenter: 0,
-    xMinFreq: 20,
-    xMaxFreq: 20000,
-    smoothing: 1 / 12,
-    smoothTargets: false,
-    normMode: 'freq',
-    normFreq: 1000,
-    normAvgMin: 300,
-    normAvgMax: 3000,
-    normRefDb: 0,
-    globalTilt: 0,
-    tiltPivotFreq: 1000,
-    showLegend: true,
-    showPrefCenter: true,
-    fixedAspectRatio: true,
-    aspectRatio: '16:9'
+    /** @export */ yRange: 50,
+    /** @export */ yCenter: 0,
+    /** @export */ xMinFreq: 20,
+    /** @export */ xMaxFreq: 20000,
+    /** @export */ smoothing: 1 / 12,
+    /** @export */ smoothTargets: false,
+    /** @export */ normMode: 'freq',
+    /** @export */ normFreq: 1000,
+    /** @export */ normAvgMin: 300,
+    /** @export */ normAvgMax: 3000,
+    /** @export */ normRefDb: 0,
+    /** @export */ globalTilt: 0,
+    /** @export */ tiltPivotFreq: 1000,
+    /** @export */ showLegend: true,
+    /** @export */ showPrefCenter: true,
+    /** @export */ fixedAspectRatio: true,
+    /** @export */ aspectRatio: '16:9'
 };
 
 let idCounter = 1;
@@ -33,7 +33,7 @@ function nextId(prefix) {
 
 export class GraphState {
     constructor() {
-        /** @type {Array<Object>} */
+        /** @type {!Array<!Object>} */
         this.items = [];
         this.colorCounter = 0;
         this.settings = this._loadSettings();
@@ -219,7 +219,7 @@ export class GraphState {
     /**
      * Finds a matching opposite-channel unpaired FR for the given item (e.g. to re-group after splitting).
      * @param {string} id
-     * @returns {{ partner: Object, baseName: string, leftIsFirst: boolean } | null}
+     * @return {?Object}
      */
     findLRPartner(id) {
         const item = this.getItem(id);
@@ -424,9 +424,10 @@ export class GraphState {
     /**
      * Adds a generated/computed/measured curve (Math, Tilt, Average, Measurement, or IR import).
      * @param {string} name
-     * @param {Array<Object>} points
-     * @param {'fr'|'target'} [kind='fr']
-     * @param {Object} [extra]
+     * @param {!Array<!Object>} points
+     * @param {string=} kind
+     * @param {!Object=} extra
+     * @return {!Object}
      */
     addComputedCurve(name, points, kind = 'fr', extra = {}) {
         const cleanName = String(name || '').trim() || (kind === 'target' ? 'Custom Target' : 'Computed FR');

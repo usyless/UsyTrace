@@ -13,7 +13,7 @@ export function initUpdater() {
             if (registration.waiting && navigator.serviceWorker.controller && updateBtn) {
                 const waitingWorker = registration.waiting;
                 updateBtn.addEventListener('click', () => {
-                    waitingWorker.postMessage({ action: 'skipWaiting' });
+                    waitingWorker.postMessage({ /** @export */ action: 'skipWaiting' });
                 });
                 updateBtn.classList.remove('hidden');
             }
@@ -24,7 +24,7 @@ export function initUpdater() {
                 installingWorker.addEventListener('statechange', () => {
                     if (installingWorker.state === 'installed' && navigator.serviceWorker.controller && updateBtn) {
                         updateBtn.addEventListener('click', () => {
-                            installingWorker.postMessage({ action: 'skipWaiting' });
+                            installingWorker.postMessage({ /** @export */ action: 'skipWaiting' });
                         });
                         updateBtn.classList.remove('hidden');
                     }

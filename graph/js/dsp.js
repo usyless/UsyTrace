@@ -187,10 +187,10 @@ export function interpolateLogX(points, freq, key = 'db', clamp = false) {
 
 /**
  * Generates a logarithmic frequency grid between minFreq and maxFreq at given PPO.
- * @param {number} [minFreq=20]
- * @param {number} [maxFreq=20000]
- * @param {number} [ppo=48]
- * @returns {number[]}
+ * @param {number=} minFreq
+ * @param {number=} maxFreq
+ * @param {number=} ppo
+ * @return {!Array<number>}
  */
 export function createLogGrid(minFreq = MIN_FREQ, maxFreq = MAX_FREQ, ppo = 48) {
     const freqs = [];
@@ -204,12 +204,11 @@ export function createLogGrid(minFreq = MIN_FREQ, maxFreq = MAX_FREQ, ppo = 48) 
 }
 
 /**
- * Averages two channel curves (L and R) in dB on a common 48 PPO logarithmic grid
+ * Averages two channel curves (L and R) in dB on a common logarithmic grid
  * over their overlapping frequency range.
- * @param {Array<{freq: number, db: number}>} leftPoints
- * @param {Array<{freq: number, db: number}>} rightPoints
- * @param {number} [ppo=48]
- * @returns {Array<{freq: number, db: number}>}
+ * @param {!Array<{freq: number, db: number}>} leftPoints
+ * @param {!Array<{freq: number, db: number}>} rightPoints
+ * @return {!Array<{freq: number, db: number}>}
  */
 export function averageChannelCurves(leftPoints, rightPoints) {
     if (!leftPoints.length || !rightPoints.length) return [];
@@ -240,21 +239,22 @@ export function averageChannelCurves(leftPoints, rightPoints) {
 
 /**
  * Applies a linear dB/octave tilt pivoted at pivotFreq (default 1000 Hz).
- * @param {Array<Object>} points
+ * @param {!Array<!Object>} points
  * @param {number} tiltDbPerOct
- * @param {number} [pivotFreq=1000]
- * @param {string[]} [keys=['db']]
- * @returns {Array<Object>}
+ * @param {number=} pivotFreq
+ * @param {!Array<string>=} keys
+ * @return {!Array<!Object>}
  */
 export function applyTilt(points, tiltDbPerOct, pivotFreq = DEFAULT_PIVOT_FREQ, keys = ['db']) {
     if (!tiltDbPerOct || !Number.isFinite(tiltDbPerOct) || !points.length) {
         return points.map(p => ({ ...p }));
     }
     const safePivot = pivotFreq > 0 ? pivotFreq : DEFAULT_PIVOT_FREQ;
+    const keyList = keys || ['db'];
     return points.map(p => {
         const delta = tiltDbPerOct * Math.log2(p.freq / safePivot);
         const out = { ...p };
-        for (const k of keys) {
+        for (const k of keyList) {
             if (typeof out[k] === 'number') out[k] += delta;
         }
         return out;
@@ -263,10 +263,10 @@ export function applyTilt(points, tiltDbPerOct, pivotFreq = DEFAULT_PIVOT_FREQ, 
 
 /**
  * Subtracts targetPoints (interpolated in log-freq) from points.
- * @param {Array<Object>} points
- * @param {Array<{freq: number, db: number}>} targetPoints
- * @param {string[]} [keys=['db']]
- * @returns {Array<Object>}
+ * @param {!Array<!Object>} points
+ * @param {?Array<{freq: number, db: number}>} targetPoints
+ * @param {!Array<string>=} keys
+ * @return {!Array<!Object>}
  */
 export function applyCompensation(points, targetPoints, keys = ['db']) {
     if (!targetPoints || targetPoints.length === 0) {
@@ -287,10 +287,10 @@ export function applyCompensation(points, targetPoints, keys = ['db']) {
 
 /**
  * Computes the normalization dB offset for a curve.
- * @param {Array<{freq: number, db: number}>} points
- * @param {'none'|'freq'|'average'} mode
- * @param {{freq?: number, avgMinFreq?: number, avgMaxFreq?: number, refDb?: number}} options
- * @returns {number}
+ * @param {!Array<{freq: number, db: number}>} points
+ * @param {string} mode
+ * @param {{freq: (number|undefined), avgMinFreq: (number|undefined), avgMaxFreq: (number|undefined), refDb: (number|undefined)}=} options
+ * @return {number}
  */
 export function computeNormalizationOffset(points, mode, options = {}) {
     if (!points.length || mode === 'none') return 0;
@@ -342,18 +342,19 @@ export function computeNormalizationOffset(points, mode, options = {}) {
 
 /**
  * Adds a constant dB offset to specified keys of each point.
- * @param {Array<Object>} points
+ * @param {!Array<!Object>} points
  * @param {number} offsetDb
- * @param {string[]} [keys=['db']]
- * @returns {Array<Object>}
+ * @param {!Array<string>=} keys
+ * @return {!Array<!Object>}
  */
 export function applyOffset(points, offsetDb, keys = ['db']) {
     if (!offsetDb || !Number.isFinite(offsetDb)) {
         return points.map(p => ({ ...p }));
     }
+    const keyList = keys || ['db'];
     return points.map(p => {
         const out = { ...p };
-        for (const k of keys) {
+        for (const k of keyList) {
             if (typeof out[k] === 'number') out[k] += offsetDb;
         }
         return out;
@@ -369,10 +370,10 @@ export function applyOffset(points, offsetDb, keys = ['db']) {
  * 5. Fractional-octave smoothing
  * 6. Global normalization + per-item dB offset
  *
- * @param {Object} item
- * @param {Map<string, Object>} itemsById
- * @param {Object} settings
- * @returns {Array<Object>}
+ * @param {!Object} item
+ * @param {!Map<string, !Object>} itemsById
+ * @param {!Object} settings
+ * @return {!Array<!Object>}
  */
 export function evaluateCurve(item, itemsById, settings) {
     if (!item || !item.points || item.points.length === 0) return [];
@@ -476,9 +477,9 @@ function shelfMagnitudeDb(type, freq, gainDb, q, f, sampleRate = 96000) {
  *  - { type: 'high_shelf', gain, freq, q? }
  *  - { type: 'flat', db }
  *
- * @param {Array<Object>} segments
- * @param {{ minFreq?: number, maxFreq?: number, ppo?: number }} [options]
- * @returns {Array<{freq: number, db: number}>}
+ * @param {!Array<!Object>} segments
+ * @param {{minFreq: (number|undefined), maxFreq: (number|undefined), ppo: (number|undefined)}=} options
+ * @return {!Array<{freq: number, db: number}>}
  */
 export function generateTiltCurve(segments, options = {}) {
     const minFreq = Number.isFinite(options.minFreq) && options.minFreq > 0 ? options.minFreq : MIN_FREQ;
@@ -542,11 +543,11 @@ export function generateTiltCurve(segments, options = {}) {
  *  - 'divide_db'   : Divide dB by constant k    (dB_A / k)
  *  - 'offset_db'   : Add constant dB offset c   (dB_A + c)
  *
- * @param {Array<{freq: number, db: number, phase?: number}>} pointsA
- * @param {Array<{freq: number, db: number, phase?: number}>|null} pointsB
+ * @param {!Array<{freq: number, db: number, phase: (number|undefined)}>} pointsA
+ * @param {?Array<{freq: number, db: number, phase: (number|undefined)}>} pointsB
  * @param {string} op
- * @param {{ scalar?: number }} [options]
- * @returns {Array<{freq: number, db: number, phase?: number}>}
+ * @param {{scalar: (number|undefined)}=} options
+ * @return {!Array<{freq: number, db: number, phase: (number|undefined)}>}
  */
 export function combineCurvesMath(pointsA, pointsB, op, options = {}) {
     if (!Array.isArray(pointsA) || pointsA.length === 0) return [];
@@ -637,10 +638,10 @@ export function combineCurvesMath(pointsA, pointsB, op, options = {}) {
  * - 'vector' : Complex phasor average: 20 * log10(|(1/N) * sum(10^(dB_i / 20) * e^(j*phase_i))|)
  *              (uses pt.phase in radians when available, otherwise 0 rad)
  *
- * @param {Array<Array<{freq: number, db: number, phase?: number}>>} curvesList
- * @param {'rms'|'db'|'vector'} [mode='rms']
- * @param {{ ppo?: number, alignFreq?: number|null }} [options]
- * @returns {Array<{freq: number, db: number, phase?: number}>}
+ * @param {!Array<!Array<{freq: number, db: number, phase: (number|undefined)}>>} curvesList
+ * @param {string=} mode
+ * @param {{ppo: (number|undefined), alignFreq: (?number|undefined)}=} options
+ * @return {!Array<{freq: number, db: number, phase: (number|undefined)}>}
  */
 export function averageCurves(curvesList, mode = 'rms', options = {}) {
     const valid = (curvesList || []).filter(c => Array.isArray(c) && c.length >= 2);
@@ -654,7 +655,8 @@ export function averageCurves(curvesList, mode = 'rms', options = {}) {
     // Optional alignment at a single frequency before averaging
     let offsets = valid.map(() => 0);
     if (Number.isFinite(options.alignFreq) && options.alignFreq > 0) {
-        const vals = valid.map(c => interpolateLogX(c, options.alignFreq, 'db', true));
+        const alignFreq = /** @type {number} */ (options.alignFreq);
+        const vals = valid.map(c => interpolateLogX(c, alignFreq, 'db', true));
         const meanVal = vals.reduce((s, v) => s + (v ?? 0), 0) / vals.length;
         offsets = vals.map(v => (v === null ? 0 : meanVal - v));
     }
@@ -735,12 +737,12 @@ export function averageCurves(curvesList, mode = 'rms', options = {}) {
  * Resamples a curve onto a logarithmic PPO grid within [minFreq, maxFreq].
  * If ppo <= 0, filters original points to [minFreq, maxFreq].
  *
- * @param {Array<Object>} points
+ * @param {!Array<!Object>} points
  * @param {number} ppo
- * @param {number} [minFreq=20]
- * @param {number} [maxFreq=20000]
- * @param {string[]} [keys=['db']]
- * @returns {Array<Object>}
+ * @param {number=} minFreq
+ * @param {number=} maxFreq
+ * @param {!Array<string>=} keys
+ * @return {!Array<!Object>}
  */
 export function resampleCurve(points, ppo, minFreq = MIN_FREQ, maxFreq = MAX_FREQ, keys = ['db']) {
     if (!Array.isArray(points) || points.length === 0) return [];

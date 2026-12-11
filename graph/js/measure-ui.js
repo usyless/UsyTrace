@@ -36,8 +36,10 @@ function downloadBlob(blob, filename) {
 
 /**
  * Helper to build a remembered Microphone Calibration selector row.
+ * @param {?function(): void=} onChange
+ * @param {?Object=} initial
  */
-function createMicCalControl(onChange, initial = null) {
+function createMicCalControl(onChange = null, initial = null) {
     const wrap = document.createElement('div');
     wrap.className = 'micCalBox';
 
@@ -174,8 +176,8 @@ function createMicCalControl(onChange, initial = null) {
  * Decodes an uploaded Impulse Response file (WAV via pure-JS decoder, or fallback via AudioContext)
  * and opens the interactive IR Gating & FR preview modal.
  *
- * @param {import('./state.js').GraphState} state
- * @param {File} file
+ * @param {!Object} state
+ * @param {!File} file
  */
 export async function importImpulseResponseFile(state, file) {
     if (!file) return;
@@ -223,7 +225,7 @@ export async function importImpulseResponseFile(state, file) {
 
 /**
  * Opens the IR Gating modal for an existing measurement item that retained its impulse response.
- * @param {import('./state.js').GraphState} state
+ * @param {!Object} state
  * @param {string} itemId
  */
 export function openIRGatingModalForItem(state, itemId) {
@@ -241,24 +243,8 @@ export function openIRGatingModalForItem(state, itemId) {
  * Used after a Sine Sweep measurement, when importing an IR file, or when re-editing
  * the gate of an existing IR-backed measurement.
  *
- * @param {import('./state.js').GraphState} state
- * @param {{
- *   itemId?: string,
- *   name: string,
- *   sampleRate: number,
- *   channels: Float32Array[],
- *   activeChannelIdx?: number,
- *   startMs?: number,
- *   endMs?: number,
- *   taperMs?: number,
- *   ppo?: number,
- *   viewMode?: string,
- *   minFreq?: number,
- *   maxFreq?: number,
- *   micCalId?: string,
- *   applyMicCal?: boolean,
- *   overlay?: boolean
- * }} irInfo
+ * @param {!Object} state
+ * @param {!Object} irInfo
  */
 export function openIRGatingModal(state, irInfo) {
     const { sampleRate, channels } = irInfo;
@@ -383,14 +369,14 @@ export function openIRGatingModal(state, irInfo) {
     const waveLabel = document.createElement('div');
     waveLabel.className = 'toolSectionLabel';
     waveLabel.textContent = 'Impulse Response Waveform — drag green (S) and red (E) handles to gate out noise & reflections';
-    const irWaveSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const irWaveSvg = /** @type {!SVGSVGElement} */ (document.createElementNS('http://www.w3.org/2000/svg', 'svg'));
     irWaveSvg.classList.add('toolPreviewSvg', 'irWaveSvg');
 
     // SVG 2: Live Gated FR Preview
     const frLabel = document.createElement('div');
     frLabel.className = 'toolSectionLabel';
     frLabel.textContent = 'Gated Frequency Response Preview';
-    const irFrSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const irFrSvg = /** @type {!SVGSVGElement} */ (document.createElementNS('http://www.w3.org/2000/svg', 'svg'));
     irFrSvg.classList.add('toolPreviewSvg');
 
     const infoHint = document.createElement('div');
@@ -576,7 +562,7 @@ export function openIRGatingModal(state, irInfo) {
 
 /**
  * Opens the In-Browser Frequency Response Measurement Suite (Sine Sweep & Continuous Noise).
- * @param {import('./state.js').GraphState} state
+ * @param {!Object} state
  */
 export function openMeasureModal(state) {
     const root = document.createElement('div');
@@ -671,7 +657,7 @@ export function openMeasureModal(state) {
     const meterLabel = document.createElement('span');
     meterLabel.style.fontSize = '0.8em';
     meterLabel.textContent = 'Input Level:';
-    const meterSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const meterSvg = /** @type {!SVGSVGElement} */ (document.createElementNS('http://www.w3.org/2000/svg', 'svg'));
     meterSvg.style.width = '220px';
     meterSvg.style.height = '18px';
     renderLevelMeterSVG(meterSvg, -60, -60);
@@ -815,7 +801,7 @@ export function openMeasureModal(state) {
     sweepEndInput.addEventListener('input', onSweepRangeChange);
 
     // 4. Live SVG FR Preview
-    const livePreviewSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const livePreviewSvg = /** @type {!SVGSVGElement} */ (document.createElementNS('http://www.w3.org/2000/svg', 'svg'));
     livePreviewSvg.classList.add('toolPreviewSvg');
     renderFRPreviewSVG(livePreviewSvg, [], {
         ...getPreviewFreqRange(),
@@ -876,11 +862,11 @@ export function openMeasureModal(state) {
                     micStream = null;
                 }
                 const constraints = {
-                    audio: {
-                        deviceId: inputSel.value ? { exact: inputSel.value } : undefined,
-                        echoCancellation: false,
-                        noiseSuppression: false,
-                        autoGainControl: false
+                    'audio': {
+                        'deviceId': inputSel.value ? { 'exact': inputSel.value } : undefined,
+                        'echoCancellation': false,
+                        'noiseSuppression': false,
+                        'autoGainControl': false
                     }
                 };
                 micStream = await navigator.mediaDevices.getUserMedia(constraints);
@@ -1050,7 +1036,7 @@ export function openMeasureModal(state) {
             statusLine.textContent = 'Deconvolving impulse response…';
             setTimeout(() => {
                 const used = recorded.subarray(0, Math.min(writePos, totalSamples));
-                const ir = deconvolveSweep(used, inverse);
+                const ir = deconvolveSweep(used, /** @type {!Float32Array} */ (inverse));
                 lastSweepIR = ir;
                 lastSweepSampleRate = sampleRate;
 

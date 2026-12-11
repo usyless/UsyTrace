@@ -120,8 +120,8 @@ function populateCurveSelect(sel, state, selectedId = '') {
 
 /**
  * Opens the combined Math / Tilt & Curve Generator / Multi-Curve Average modal.
- * @param {import('./state.js').GraphState} state
- * @param {'math'|'tilt'|'average'} [initialTab='math']
+ * @param {!Object} state
+ * @param {string=} initialTab
  */
 export function openMathToolsModal(state, initialTab = 'math') {
     const root = document.createElement('div');
@@ -186,7 +186,7 @@ export function openMathToolsModal(state, initialTab = 'math') {
     // =========================================================================
     // TAB 1: MATH OPERATIONS
     // =========================================================================
-    const mathPanel = tabPanels.math;
+    const mathPanel = tabPanels['math'];
     const mathGrid = document.createElement('div');
     mathGrid.className = 'toolFormGrid';
 
@@ -251,7 +251,7 @@ export function openMathToolsModal(state, initialTab = 'math') {
     procWrap.append(useProcLbl, useProcCheck);
     mathOptsRow.appendChild(procWrap);
 
-    const mathPreviewSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const mathPreviewSvg = /** @type {!SVGSVGElement} */ (document.createElementNS('http://www.w3.org/2000/svg', 'svg'));
     mathPreviewSvg.classList.add('toolPreviewSvg');
 
     const mathOutRow = document.createElement('div');
@@ -343,7 +343,7 @@ export function openMathToolsModal(state, initialTab = 'math') {
     // =========================================================================
     // TAB 2: TILT & CURVE GENERATOR (Stackable Multi-Segment)
     // =========================================================================
-    const tiltPanel = tabPanels.tilt;
+    const tiltPanel = tabPanels['tilt'];
     const tiltSegments = [
         { enabled: true, type: 'full', slope: -1, pivotFreq: 1000, cornerFreq: 200, startFreq: 100, endFreq: 4000, gain: 4, freq: 105, q: 0.71, db: 0 }
     ];
@@ -374,7 +374,7 @@ export function openMathToolsModal(state, initialTab = 'math') {
         segAddBar.appendChild(btn);
     }
 
-    const tiltPreviewSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const tiltPreviewSvg = /** @type {!SVGSVGElement} */ (document.createElementNS('http://www.w3.org/2000/svg', 'svg'));
     tiltPreviewSvg.classList.add('toolPreviewSvg');
 
     const tiltApplyRow = document.createElement('div');
@@ -549,7 +549,7 @@ export function openMathToolsModal(state, initialTab = 'math') {
     // =========================================================================
     // TAB 3: AVERAGE MULTIPLE CURVES (RMS / dB / Vector)
     // =========================================================================
-    const avgPanel = tabPanels.average;
+    const avgPanel = tabPanels['average'];
 
     const avgModeRow = document.createElement('div');
     avgModeRow.className = 'toolInlineRow';
@@ -678,7 +678,7 @@ export function openMathToolsModal(state, initialTab = 'math') {
     alignFreqInput.addEventListener('input', () => updateAveragePreview());
     avgAlignRow.append(alignChk, alignLbl, alignFreqInput);
 
-    const avgPreviewSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const avgPreviewSvg = /** @type {!SVGSVGElement} */ (document.createElementNS('http://www.w3.org/2000/svg', 'svg'));
     avgPreviewSvg.classList.add('toolPreviewSvg');
 
     const avgOutRow = document.createElement('div');

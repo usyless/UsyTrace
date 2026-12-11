@@ -190,9 +190,9 @@ export function generatePinkNoiseBuffer(length) {
 
 /**
  * Deconvolves a recorded sine sweep with its inverse filter via FFT linear convolution.
- * @param {Float32Array} recorded
- * @param {Float32Array} inverse
- * @returns {Float32Array}
+ * @param {!Float32Array} recorded
+ * @param {!Float32Array} inverse
+ * @return {!Float32Array}
  */
 export function deconvolveSweep(recorded, inverse) {
     const outLen = recorded.length + inverse.length - 1;
@@ -227,8 +227,8 @@ export function deconvolveSweep(recorded, inverse) {
 
 /**
  * Finds the sample index with maximum absolute amplitude in an impulse response.
- * @param {Float32Array|number[]} ir
- * @returns {{ peakIndex: number, peakValue: number }}
+ * @param {!Float32Array|!Array<number>} ir
+ * @return {{peakIndex: number, peakValue: number}}
  */
 export function findIRPeak(ir) {
     let peakIndex = 0;
@@ -247,13 +247,13 @@ export function findIRPeak(ir) {
  * Gates an impulse response around its peak using startMs (typically negative, e.g. -5 ms)
  * and endMs (typically positive, e.g. +100 ms), with smooth half-Hann tapers at both ends.
  *
- * @param {Float32Array} ir
+ * @param {!Float32Array} ir
  * @param {number} sampleRate
  * @param {number} startMs Relative to peak (ms)
  * @param {number} endMs Relative to peak (ms)
- * @param {number} [taperMs=1] Taper duration at gate edges (ms)
- * @param {number} [overridePeakIndex]
- * @returns {{ gated: Float32Array, peakIndex: number, startSample: number, endSample: number, gatedPeakIndex: number }}
+ * @param {number=} taperMs Taper duration at gate edges (ms)
+ * @param {?number=} overridePeakIndex
+ * @return {{gated: !Float32Array, peakIndex: number, startSample: number, endSample: number, gatedPeakIndex: number}}
  */
 export function gateImpulseResponse(ir, sampleRate, startMs, endMs, taperMs = 1, overridePeakIndex = null) {
     const peakIndex = Number.isInteger(overridePeakIndex) ? overridePeakIndex : findIRPeak(ir).peakIndex;
@@ -290,17 +290,17 @@ export function gateImpulseResponse(ir, sampleRate, startMs, endMs, taperMs = 1,
         }
     }
 
-    return { gated, peakIndex, startSample, endSample, gatedPeakIndex };
+    return { gated, peakIndex: /** @type {number} */ (peakIndex), startSample, endSample, gatedPeakIndex };
 }
 
 /**
  * Converts a (gated) impulse response to a frequency response curve on a logarithmic grid,
  * preserving phase (referenced to the IR peak so propagation delay is removed).
  *
- * @param {Float32Array} gatedIR
+ * @param {!Float32Array} gatedIR
  * @param {number} sampleRate
- * @param {{ minFreq?: number, maxFreq?: number, ppo?: number, peakOffset?: number, calibrationPoints?: Array<{freq: number, db: number}>|null }} [options]
- * @returns {Array<{ freq: number, db: number, phase: number }>}
+ * @param {{minFreq: (number|undefined), maxFreq: (number|undefined), ppo: (number|undefined), peakOffset: (number|undefined), calibrationPoints: (?Array<{freq: number, db: number}>|undefined)}=} options
+ * @return {!Array<{freq: number, db: number, phase: number}>}
  */
 export function impulseResponseToFR(gatedIR, sampleRate, options = {}) {
     if (!gatedIR || gatedIR.length < 4 || !sampleRate) return [];
@@ -430,11 +430,11 @@ export function computeFramePowerSpectrum(frame, window) {
  * Converts accumulated averaged power spectrum from pink or white noise measurement into an FR curve.
  * For pink noise, compensates for the -3 dB/oct (1/f) reference spectrum by multiplying power by f / 1000.
  *
- * @param {Float64Array} avgPower
+ * @param {!Float64Array} avgPower
  * @param {number} sampleRate
- * @param {'pink'|'white'} [noiseType='pink']
- * @param {{ minFreq?: number, maxFreq?: number, ppo?: number, calibrationPoints?: Array<{freq: number, db: number}>|null }} [options]
- * @returns {Array<{ freq: number, db: number }>}
+ * @param {string=} noiseType
+ * @param {{minFreq: (number|undefined), maxFreq: (number|undefined), ppo: (number|undefined), calibrationPoints: (?Array<{freq: number, db: number}>|undefined)}=} options
+ * @return {!Array<{freq: number, db: number}>}
  */
 export function noisePowerSpectrumToFR(avgPower, sampleRate, noiseType = 'pink', options = {}) {
     if (!avgPower || avgPower.length < 4 || !sampleRate) return [];
@@ -488,10 +488,10 @@ export function noisePowerSpectrumToFR(avgPower, sampleRate, noiseType = 'pink',
  * Encodes one or more Float32Array channels into a standard RIFF WAVE ArrayBuffer.
  * Supports 32-bit IEEE float (bitDepth = 32) and 16-bit PCM (bitDepth = 16).
  *
- * @param {Float32Array[]|Float32Array} channelsInput
+ * @param {!Array<!Float32Array>|!Float32Array} channelsInput
  * @param {number} sampleRate
- * @param {16|32} [bitDepth=32]
- * @returns {ArrayBuffer}
+ * @param {number=} bitDepth
+ * @return {!ArrayBuffer}
  */
 export function encodeWav(channelsInput, sampleRate, bitDepth = 32) {
     const channels = Array.isArray(channelsInput) ? channelsInput : [channelsInput];
@@ -548,8 +548,8 @@ export function encodeWav(channelsInput, sampleRate, bitDepth = 32) {
 /**
  * Pure-JS RIFF WAVE decoder supporting 16-bit, 24-bit, 32-bit PCM and 32-bit IEEE float.
  *
- * @param {ArrayBuffer} arrayBuffer
- * @returns {{ sampleRate: number, numChannels: number, channels: Float32Array[], bitDepth: number }}
+ * @param {!ArrayBuffer} arrayBuffer
+ * @return {{sampleRate: number, numChannels: number, channels: !Array<!Float32Array>, bitDepth: number}}
  */
 export function decodeWav(arrayBuffer) {
     const view = new DataView(arrayBuffer);

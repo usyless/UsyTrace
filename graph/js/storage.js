@@ -74,29 +74,29 @@ function writeRawList(list, storage) {
 
 /**
  * Loads all saved targets, preference bounds, and frequency responses from localStorage.
- * @param {Storage} [storage]
- * @returns {Array<{id: string, kind: 'target'|'preference'|'fr', name: string, filename: string, savedAt: number, points: Array<Object>}>}
+ * @param {?Storage=} storage
+ * @return {!Array<{id: string, kind: string, name: string, filename: string, savedAt: number, points: !Array<!Object>}>}
  */
 export function loadSavedLibrary(storage = getDefaultStorage()) {
     const rawList = readRawList(storage);
     return rawList
-        .filter(e => e && typeof e.kind === 'string' && typeof e.name === 'string' && Array.isArray(e.data))
+        .filter(e => e && typeof e['kind'] === 'string' && typeof e['name'] === 'string' && Array.isArray(e['data']))
         .map(e => ({
-            id: e.id || makeLibraryId(e.kind, e.name),
-            kind: e.kind,
-            name: e.name,
-            filename: e.filename || `${e.name}.csv`,
-            savedAt: Number(e.savedAt) || 0,
-            points: decodePoints(e.kind, e.data)
+            id: e['id'] || makeLibraryId(e['kind'], e['name']),
+            kind: e['kind'],
+            name: e['name'],
+            filename: e['filename'] || `${e['name']}.csv`,
+            savedAt: Number(e['savedAt']) || 0,
+            points: decodePoints(e['kind'], e['data'])
         }))
         .filter(e => e.points.length >= 2);
 }
 
 /**
  * Saves or updates a curve in the saved library (deduplicated by kind + name).
- * @param {{kind: 'target'|'preference'|'fr', name: string, filename?: string, points: Array<Object>}} entry
- * @param {Storage} [storage]
- * @returns {{ok: boolean, id?: string, error?: string}}
+ * @param {{kind: string, name: string, filename: (string|undefined), points: !Array<!Object>}} entry
+ * @param {?Storage=} storage
+ * @return {{ok: boolean, id: (string|undefined), error: (string|undefined)}}
  */
 export function saveCurveToLibrary(entry, storage = getDefaultStorage()) {
     if (!entry || !entry.kind || !entry.name || !Array.isArray(entry.points) || entry.points.length < 2) {
@@ -106,15 +106,15 @@ export function saveCurveToLibrary(entry, storage = getDefaultStorage()) {
     const id = makeLibraryId(entry.kind, entry.name);
     const list = readRawList(storage);
     const encoded = {
-        id,
-        kind: entry.kind,
-        name: entry.name.trim(),
-        filename: entry.filename || `${entry.name.trim()}.csv`,
-        savedAt: Date.now(),
-        data: encodePoints(entry.kind, entry.points)
+        'id': id,
+        'kind': entry.kind,
+        'name': entry.name.trim(),
+        'filename': entry.filename || `${entry.name.trim()}.csv`,
+        'savedAt': Date.now(),
+        'data': encodePoints(entry.kind, entry.points)
     };
 
-    const existingIdx = list.findIndex(e => (e.id || makeLibraryId(e.kind, e.name)) === id);
+    const existingIdx = list.findIndex(e => (e['id'] || makeLibraryId(e['kind'], e['name'])) === id);
     if (existingIdx !== -1) {
         list[existingIdx] = encoded;
     } else {
@@ -128,10 +128,11 @@ export function saveCurveToLibrary(entry, storage = getDefaultStorage()) {
 /**
  * Removes a saved curve by id from localStorage.
  * @param {string} id
- * @param {Storage} [storage]
+ * @param {?Storage=} storage
+ * @return {{ok: boolean, error: (string|undefined)}}
  */
 export function removeCurveFromLibrary(id, storage = getDefaultStorage()) {
-    const list = readRawList(storage).filter(e => (e.id || makeLibraryId(e.kind, e.name)) !== id);
+    const list = readRawList(storage).filter(e => (e['id'] || makeLibraryId(e['kind'], e['name'])) !== id);
     return writeRawList(list, storage);
 }
 
@@ -139,11 +140,12 @@ export function removeCurveFromLibrary(id, storage = getDefaultStorage()) {
  * Checks whether a curve (kind + name) is currently saved in localStorage.
  * @param {string} kind
  * @param {string} name
- * @param {Storage} [storage]
+ * @param {?Storage=} storage
+ * @return {boolean}
  */
 export function isCurveSaved(kind, name, storage = getDefaultStorage()) {
     const id = makeLibraryId(kind, name);
-    return readRawList(storage).some(e => (e.id || makeLibraryId(e.kind, e.name)) === id);
+    return readRawList(storage).some(e => (e['id'] || makeLibraryId(e['kind'], e['name'])) === id);
 }
 
 // Microphone calibration profile persistence
@@ -179,25 +181,26 @@ function writeRawMicCals(list, storage) {
 
 /**
  * Loads all saved microphone calibration profiles from localStorage.
- * @param {Storage} [storage]
- * @returns {Array<{ id: string, name: string, savedAt: number, points: Array<{freq: number, db: number}> }>}
+ * @param {?Storage=} storage
+ * @return {!Array<{id: string, name: string, savedAt: number, points: !Array<{freq: number, db: number}>}>}
  */
 export function loadMicCalibrations(storage = getDefaultStorage()) {
     return readRawMicCals(storage)
-        .filter(e => e && typeof e.name === 'string' && Array.isArray(e.data))
+        .filter(e => e && typeof e['name'] === 'string' && Array.isArray(e['data']))
         .map(e => ({
-            id: e.id || makeLibraryId('miccal', e.name),
-            name: e.name,
-            savedAt: Number(e.savedAt) || 0,
-            points: decodePoints('fr', e.data)
+            id: e['id'] || makeLibraryId('miccal', e['name']),
+            name: e['name'],
+            savedAt: Number(e['savedAt']) || 0,
+            points: decodePoints('fr', e['data'])
         }))
         .filter(e => e.points.length >= 2);
 }
 
 /**
  * Saves or updates a microphone calibration profile in localStorage.
- * @param {{ name: string, points: Array<{freq: number, db: number}> }} profile
- * @param {Storage} [storage]
+ * @param {{name: string, points: !Array<{freq: number, db: number}>}} profile
+ * @param {?Storage=} storage
+ * @return {{ok: boolean, id: (string|undefined), error: (string|undefined)}}
  */
 export function saveMicCalibration(profile, storage = getDefaultStorage()) {
     if (!profile || !profile.name || !Array.isArray(profile.points) || profile.points.length < 2) {
@@ -207,12 +210,12 @@ export function saveMicCalibration(profile, storage = getDefaultStorage()) {
     const id = makeLibraryId('miccal', cleanName);
     const list = readRawMicCals(storage);
     const encoded = {
-        id,
-        name: cleanName,
-        savedAt: Date.now(),
-        data: encodePoints('fr', profile.points)
+        'id': id,
+        'name': cleanName,
+        'savedAt': Date.now(),
+        'data': encodePoints('fr', profile.points)
     };
-    const idx = list.findIndex(e => (e.id || makeLibraryId('miccal', e.name)) === id);
+    const idx = list.findIndex(e => (e['id'] || makeLibraryId('miccal', e['name'])) === id);
     if (idx !== -1) list[idx] = encoded;
     else list.push(encoded);
 
@@ -223,10 +226,11 @@ export function saveMicCalibration(profile, storage = getDefaultStorage()) {
 /**
  * Removes a saved microphone calibration profile by id.
  * @param {string} id
- * @param {Storage} [storage]
+ * @param {?Storage=} storage
+ * @return {{ok: boolean, error: (string|undefined)}}
  */
 export function removeMicCalibration(id, storage = getDefaultStorage()) {
-    const list = readRawMicCals(storage).filter(e => (e.id || makeLibraryId('miccal', e.name)) !== id);
+    const list = readRawMicCals(storage).filter(e => (e['id'] || makeLibraryId('miccal', e['name'])) !== id);
     const res = writeRawMicCals(list, storage);
     if (getSelectedMicCalId(storage) === id) {
         setSelectedMicCalId('', storage);
