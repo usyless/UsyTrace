@@ -26,6 +26,8 @@
     "build:dist": "node scripts/build.js --dist",
     "build:graph": "node scripts/build.js --graph",
     "build:graph:debug": "node scripts/build.js --graph --debug",
+    "build:extension": "npm --prefix extension run build",
+    "swap-manifests:extension": "npm --prefix extension run swap-manifests",
     "serve": "node scripts/server.js",
     "serve:debug": "node scripts/server.js --debug",
     "serve:graph": "node scripts/server-graph.js",

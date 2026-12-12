@@ -1,0 +1,24 @@
+{
+  "name": "usytrace-extension",
+  "version": "1.0.0",
+  "description": "Right-click any element on any webpage to open the nearest image directly in UsyTrace.",
+  "homepage": "https://github.com/usyless/UsyTrace",
+  "bugs": {
+    "url": "https://github.com/usyless/UsyTrace/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/usyless/UsyTrace.git"
+  },
+  "license": "AGPL-3.0",
+  "author": "usy",
+  "type": "module",
+  "scripts": {
+    "build": "usy-extension-builder-build",
+    "swap-manifests": "usy-extension-builder-swap-manifests"
+  },
+  "devDependencies": {
+    "@types/firefox-webext-browser": "^143.0.0",
+    "usy-extension-builder": "github:usyless/usy-extension-builder#45867a6bccbe19d628c53b1285e067e1a19185e5"
+  }
+}

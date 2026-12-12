@@ -1,0 +1,58 @@
+{
+  "manifest_version": 2,
+  "name": "UsyTrace",
+  "version": "0.0.0.1",
+  "author": "usy",
+  "homepage_url": "https://github.com/usyless/UsyTrace",
+  "description": "Right-click any element on any webpage to open the nearest image directly in UsyTrace.",
+  "icons": {
+    "16": "/icons/icon.svg",
+    "32": "/icons/icon.svg",
+    "48": "/icons/icon.svg",
+    "96": "/icons/icon.svg",
+    "128": "/icons/icon.svg"
+  },
+  "browser_action": {
+    "default_icon": "/icons/icon.svg",
+    "default_title": "UsyTrace Settings"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "usytrace@usyless.uk",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  },
+  "permissions": [
+    "contextMenus",
+    "storage",
+    "tabs",
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": [
+      "/common.js",
+      "/background.js"
+    ],
+    "persistent": false
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "/common.js",
+        "/image-finder.js",
+        "/content.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "options_ui": {
+    "page": "/settings/settings.html",
+    "open_in_tab": true
+  }
+}

@@ -7,11 +7,13 @@ All processing is done locally on device with no analytics.
 
 - **[UsyTrace](./src/README.md)** ([usyless.uk/trace](https://usyless.uk/trace)) — Trace frequency response curves from graph images using WebAssembly + OCR, with live FR grid overlay, compensation targets, and CSV/TXT/REW export.
 - **[UsyGraph](./graph/README.md)** ([usyless.uk/graph](https://usyless.uk/graph)) — Graph, compare, compensate, smooth, tilt, average, measure (mic sweep/noise/IR), and EQ frequency responses directly in the browser.
+- **[UsyTrace Extension](./extension/README.md)** — Firefox & Chrome browser extension to right-click any element on any webpage and immediately open the nearest (or hidden/covered) image in UsyTrace.
 
 ## Repository Layout
 
 - `src/` — UsyTrace web app & C++/WASM tracer
 - `graph/` — UsyGraph web app
+- `extension/` — UsyTrace browser extension (Firefox MV2 & Chrome MV3, built with `usy-extension-builder`)
 - `shared/` — Shared frequency response DSP and SVG graph core modules used by both apps
 - `scripts/` — Build, Closure Compiler / CSS minification, and local dev server scripts
 - `test/` — Unit tests (`node --test`)

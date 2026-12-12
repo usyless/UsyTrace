@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Settings - UsyTrace Extension</title>
+    <link rel="icon" type="image/svg+xml" href="../icons/icon.svg" />
+    <link rel="stylesheet" href="./settings.css" />
+</head>
+<body>
+    <main class="container">
+        <header class="header">
+            <img src="../icons/icon.svg" alt="UsyTrace" class="logo" />
+            <div>
+                <h1>UsyTrace Extension</h1>
+                <p class="subtitle">Right-click any element on a webpage to open the nearest image in UsyTrace.</p>
+            </div>
+        </header>
+
+        <section class="card">
+            <h2>Opening Behaviour</h2>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <label for="openMode">Open UsyTrace in</label>
+                    <p class="hint">Choose whether UsyTrace opens in a new browser tab (default) or a standalone popup window.</p>
+                </div>
+                <select id="openMode">
+                    <option value="tab">New Tab (Default)</option>
+                    <option value="popup">Popup Window</option>
+                </select>
+            </div>
+
+            <div class="setting-row popup-only" id="popupSizeRow">
+                <div class="setting-info">
+                    <label for="popupWidth">Popup window size (px)</label>
+                    <p class="hint">Dimensions used when opening UsyTrace in a popup window.</p>
+                </div>
+                <div class="size-inputs">
+                    <input type="number" id="popupWidth" min="400" max="3840" step="10" aria-label="Popup width" />
+                    <span class="size-sep">×</span>
+                    <input type="number" id="popupHeight" min="300" max="2160" step="10" aria-label="Popup height" />
+                </div>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <label for="autoFocus">Focus opened tab / window</label>
+                    <p class="hint">Automatically switch focus to UsyTrace when opened.</p>
+                </div>
+                <input type="checkbox" id="autoFocus" />
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Image Detection</h2>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <label for="detectHiddenImages">Detect hidden / covered images</label>
+                    <p class="hint">Look beneath overlays, transparent click-shields, CSS background images, &lt;canvas&gt;, and &lt;svg&gt; elements.</p>
+                </div>
+                <input type="checkbox" id="detectHiddenImages" />
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <label for="maxSearchDistance">Nearest image search radius (px)</label>
+                    <p class="hint">Maximum pixel distance from the right-click point to search for an image. Set to 0 for unlimited.</p>
+                </div>
+                <input type="number" id="maxSearchDistance" min="0" max="10000" step="50" />
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>UsyTrace Instance</h2>
+
+            <div class="setting-row stacked">
+                <div class="setting-info">
+                    <label for="usytraceUrl">UsyTrace URL</label>
+                    <p class="hint">Uses the official UsyTrace website by default. Change this if you self-host or run a local dev server (e.g. http://localhost:8181/).</p>
+                </div>
+                <div class="url-row">
+                    <input type="url" id="usytraceUrl" placeholder="https://usyless.uk/trace/" />
+                    <button type="button" id="resetUrl" class="btn-secondary">Default</button>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <div class="footer-actions">
+                <button type="button" id="resetAll" class="btn-secondary">Reset All Settings</button>
+                <span id="saveStatus" class="save-status" aria-live="polite"></span>
+            </div>
+            <div class="footer-meta">
+                <span>Made by usy · <a href="https://github.com/usyless/UsyTrace" target="_blank" rel="noopener">GitHub</a></span>
+                <span id="versionDisplay"></span>
+            </div>
+        </footer>
+    </main>
+
+    <script src="../common.js"></script>
+    <script src="./settings.js"></script>
+</body>
+</html>

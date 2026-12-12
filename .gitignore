@@ -10,3 +10,5 @@ open-vscode.bat
 /dist
 /dist-graph
 /node_modules
+/extension/node_modules
+/extension/releases
