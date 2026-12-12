@@ -27,7 +27,6 @@
   "permissions": [
     "contextMenus",
     "storage",
-    "tabs",
     "<all_urls>"
   ],
   "background": {
