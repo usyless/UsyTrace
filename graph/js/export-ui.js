@@ -222,6 +222,8 @@ export function openExportCurveModal(state, initialItemId = '') {
         if (chkNorm.chk.checked) {
             const normOff = computeNormalizationOffset(pts, state.settings.normMode, {
                 freq: state.settings.normFreq,
+                useRange: Boolean(state.settings.normFreqRange),
+                rangeOctaves: state.settings.normFreqOctaves,
                 avgMinFreq: state.settings.normAvgMin,
                 avgMaxFreq: state.settings.normAvgMax,
                 refDb: state.settings.normRefDb

@@ -15,6 +15,8 @@ export const DEFAULT_SETTINGS = {
     /** @export */ smoothTargets: false,
     /** @export */ normMode: 'freq',
     /** @export */ normFreq: 1000,
+    /** @export */ normFreqRange: false,
+    /** @export */ normFreqOctaves: 2,
     /** @export */ normAvgMin: 300,
     /** @export */ normAvgMax: 3000,
     /** @export */ normRefDb: 0,

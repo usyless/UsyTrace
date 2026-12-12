@@ -128,6 +128,10 @@ const xRangePresets = document.getElementById('xRangePresets');
 
 const normModeToggle = document.getElementById('normModeToggle');
 const normFreqGroup = document.getElementById('normFreqGroup');
+const normFreqRangeRow = document.getElementById('normFreqRangeRow');
+const normFreqRangeCheck = document.getElementById('normFreqRangeCheck');
+const normFreqOctavesGroup = document.getElementById('normFreqOctavesGroup');
+const normFreqOctavesInput = document.getElementById('normFreqOctavesInput');
 const normAvgGroup = document.getElementById('normAvgGroup');
 const normRefGroup = document.getElementById('normRefGroup');
 const normFreqInput = document.getElementById('normFreqInput');
@@ -184,11 +188,16 @@ function syncSidebarFromState() {
         else btn.removeAttribute('active');
     }
 
-    normFreqGroup.classList.toggle('hidden', s.normMode !== 'freq');
+    const isFreqMode = s.normMode === 'freq';
+    normFreqGroup.classList.toggle('hidden', !isFreqMode);
+    normFreqRangeRow.classList.toggle('hidden', !isFreqMode);
+    normFreqOctavesGroup.classList.toggle('hidden', !isFreqMode || !s.normFreqRange);
     normAvgGroup.classList.toggle('hidden', s.normMode !== 'average');
     normRefGroup.classList.toggle('hidden', s.normMode === 'none');
 
     if (document.activeElement !== normFreqInput) normFreqInput.value = s.normFreq;
+    normFreqRangeCheck.checked = Boolean(s.normFreqRange);
+    if (document.activeElement !== normFreqOctavesInput) normFreqOctavesInput.value = s.normFreqOctaves;
     if (document.activeElement !== normAvgMinInput) normAvgMinInput.value = s.normAvgMin;
     if (document.activeElement !== normAvgMaxInput) normAvgMaxInput.value = s.normAvgMax;
     if (document.activeElement !== normRefDbInput) normRefDbInput.value = s.normRefDb;
@@ -802,6 +811,17 @@ normFreqInput.addEventListener('input', () => {
     const val = parseFloat(normFreqInput.value);
     if (Number.isFinite(val) && val >= 1 && val <= 200000) {
         state.updateSettings({ normFreq: val });
+    }
+});
+
+normFreqRangeCheck.addEventListener('change', () => {
+    state.updateSettings({ normFreqRange: normFreqRangeCheck.checked });
+});
+
+normFreqOctavesInput.addEventListener('input', () => {
+    const val = parseFloat(normFreqOctavesInput.value);
+    if (Number.isFinite(val) && val > 0 && val <= 20) {
+        state.updateSettings({ normFreqOctaves: val });
     }
 });
 

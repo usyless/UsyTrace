@@ -153,6 +153,16 @@
                 <input type="number" id="normFreqInput" min="1" max="200000" step="10" value="1000"/>
             </div>
 
+            <div class="fieldRow" id="normFreqRangeRow">
+                <label for="normFreqRangeCheck" title="Average over an octave range centered on the align frequency">Align over range</label>
+                <input type="checkbox" id="normFreqRangeCheck"/>
+            </div>
+
+            <div class="fieldGroup hidden" id="normFreqOctavesGroup">
+                <label for="normFreqOctavesInput" title="Range width in octaves centered on the align frequency (e.g. 2 octaves around 1000 Hz = 500–2000 Hz)">Range (octaves)</label>
+                <input type="number" id="normFreqOctavesInput" min="0.1" max="20" step="0.1" value="2"/>
+            </div>
+
             <div class="inlineInputs hidden" id="normAvgGroup">
                 <div>
                     <label for="normAvgMinInput" title="Lower bound of average range (Hz)">Min Hz</label>

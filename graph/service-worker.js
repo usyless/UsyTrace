@@ -1,5 +1,5 @@
 const cacheSuffix = '-graph';
-const cacheName = `v18${cacheSuffix}`;
+const cacheName = `v19${cacheSuffix}`;
 
 const contentToCache = [
     './favicon.svg',

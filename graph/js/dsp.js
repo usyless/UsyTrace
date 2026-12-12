@@ -286,10 +286,46 @@ export function applyCompensation(points, targetPoints, keys = ['db']) {
 }
 
 /**
+ * Computes the uniform log-frequency average dB of a curve over [lo, hi].
+ * @param {!Array<{freq: number, db: number}>} points
+ * @param {number} lo
+ * @param {number} hi
+ * @return {?number}
+ */
+function averageDbInLogRange(points, lo, hi) {
+    if (!points.length) return null;
+    if (lo === hi) {
+        return interpolateLogX(points, lo, 'db', true);
+    }
+
+    // Sample uniformly in log-frequency space for true perceptual octave-weighted average
+    const sampleCount = 128;
+    const logLo = Math.log2(lo);
+    const logHi = Math.log2(hi);
+    let sum = 0;
+    let count = 0;
+    for (let i = 0; i <= sampleCount; i++) {
+        const f = Math.pow(2, logLo + ((logHi - logLo) * i) / sampleCount);
+        const v = interpolateLogX(points, f, 'db', false);
+        if (v !== null) {
+            sum += v;
+            count++;
+        }
+    }
+    if (count === 0) {
+        // Fallback to average of all available points
+        let s = 0;
+        for (const p of points) s += p.db;
+        return s / points.length;
+    }
+    return sum / count;
+}
+
+/**
  * Computes the normalization dB offset for a curve.
  * @param {!Array<{freq: number, db: number}>} points
  * @param {string} mode
- * @param {{freq: (number|undefined), avgMinFreq: (number|undefined), avgMaxFreq: (number|undefined), refDb: (number|undefined)}=} options
+ * @param {{freq: (number|undefined), useRange: (boolean|undefined), rangeOctaves: (number|undefined), avgMinFreq: (number|undefined), avgMaxFreq: (number|undefined), refDb: (number|undefined)}=} options
  * @return {number}
  */
 export function computeNormalizationOffset(points, mode, options = {}) {
@@ -299,6 +335,13 @@ export function computeNormalizationOffset(points, mode, options = {}) {
 
     if (mode === 'freq') {
         const targetFreq = Number.isFinite(options.freq) && options.freq > 0 ? options.freq : 1000;
+        if (options.useRange && Number.isFinite(options.rangeOctaves) && options.rangeOctaves > 0) {
+            const halfOct = options.rangeOctaves * 0.5;
+            const lo = targetFreq * Math.pow(2, -halfOct);
+            const hi = targetFreq * Math.pow(2, halfOct);
+            const avg = averageDbInLogRange(points, lo, hi);
+            return avg === null ? 0 : refDb - avg;
+        }
         const val = interpolateLogX(points, targetFreq, 'db', true);
         return val === null ? 0 : refDb - val;
     }
@@ -308,33 +351,8 @@ export function computeNormalizationOffset(points, mode, options = {}) {
         const maxF = Math.min(200000, Number.isFinite(options.avgMaxFreq) && options.avgMaxFreq > 0 ? options.avgMaxFreq : 3000);
         const lo = Math.min(minF, maxF);
         const hi = Math.max(minF, maxF);
-
-        if (lo === hi) {
-            const val = interpolateLogX(points, lo, 'db', true);
-            return val === null ? 0 : refDb - val;
-        }
-
-        // Sample uniformly in log-frequency space for true perceptual octave-weighted average
-        const sampleCount = 128;
-        const logLo = Math.log2(lo);
-        const logHi = Math.log2(hi);
-        let sum = 0;
-        let count = 0;
-        for (let i = 0; i <= sampleCount; i++) {
-            const f = Math.pow(2, logLo + ((logHi - logLo) * i) / sampleCount);
-            const v = interpolateLogX(points, f, 'db', false);
-            if (v !== null) {
-                sum += v;
-                count++;
-            }
-        }
-        if (count === 0) {
-            // Fallback to average of all available points
-            let s = 0;
-            for (const p of points) s += p.db;
-            return refDb - s / points.length;
-        }
-        return refDb - sum / count;
+        const avg = averageDbInLogRange(points, lo, hi);
+        return avg === null ? 0 : refDb - avg;
     }
 
     return 0;
@@ -407,6 +425,8 @@ export function evaluateCurve(item, itemsById, settings) {
     // 6. Normalization + per-item dB offset
     const normOffset = computeNormalizationOffset(pts, settings.normMode, {
         freq: settings.normFreq,
+        useRange: Boolean(settings.normFreqRange),
+        rangeOctaves: settings.normFreqOctaves,
         avgMinFreq: settings.normAvgMin,
         avgMaxFreq: settings.normAvgMax,
         refDb: settings.normRefDb

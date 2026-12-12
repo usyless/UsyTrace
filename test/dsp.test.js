@@ -176,7 +176,10 @@ test('applySmoothing reduces ripple on oscillating curve', () => {
     assert.ok(midAmp < 0.5, `Expected smoothed amplitude < 0.5 dB, got ${midAmp}`);
 });
 
-test('computeNormalizationOffset aligns by specific frequency and by average', () => {
+test('computeNormalizationOffset aligns by specific frequency, octave range around frequency, and by average', () => {
+    assert.equal(DEFAULT_SETTINGS.normFreqRange, false);
+    assert.equal(DEFAULT_SETTINGS.normFreqOctaves, 2);
+
     const pts = [
         { freq: 100, db: 70 },
         { freq: 1000, db: 80 },
@@ -187,6 +190,29 @@ test('computeNormalizationOffset aligns by specific frequency and by average', (
 
     const offAvg = computeNormalizationOffset(pts, 'average', { avgMinFreq: 100, avgMaxFreq: 10000, refDb: 0 });
     assert.ok(Math.abs(offAvg - (-80)) < 0.1);
+
+    // 2 octaves centered at 1000 Hz spans [500, 2000] Hz
+    const stepped = [
+        { freq: 250, db: 60 },
+        { freq: 500, db: 70 },
+        { freq: 1000, db: 100 }, // sharp peak right at center
+        { freq: 2000, db: 70 },
+        { freq: 4000, db: 60 }
+    ];
+    const offRange = computeNormalizationOffset(stepped, 'freq', {
+        freq: 1000,
+        useRange: true,
+        rangeOctaves: 2,
+        refDb: 0
+    });
+    const offAvgEquiv = computeNormalizationOffset(stepped, 'average', {
+        avgMinFreq: 500,
+        avgMaxFreq: 2000,
+        refDb: 0
+    });
+    assert.ok(Math.abs(offRange - offAvgEquiv) < 1e-9);
+    // Linear triangle in log2(f) from 70 -> 100 -> 70 has mean 85 dB
+    assert.ok(Math.abs(offRange - (-85)) < 0.2);
 
     const offNone = computeNormalizationOffset(pts, 'none', {});
     assert.equal(offNone, 0);
