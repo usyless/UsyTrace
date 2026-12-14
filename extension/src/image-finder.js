@@ -1,6 +1,8 @@
 (() => {
     'use strict';
 
+    if (globalThis.UsyTraceImageFinder) return;
+
     const MIN_IMAGE_DIM = 3;
     const PREFERRED_MIN_DIM = 40;
     const SMALL_AREA_THRESHOLD = 4096; // 64x64

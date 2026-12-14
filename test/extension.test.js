@@ -196,6 +196,45 @@ describe('UsyTrace Extension Manifests', () => {
             for (const js of cs.js) checkPath(js);
         }
         checkPath(chromeManifest.options_ui.page);
+        checkPath('/image-finder.js');
+        checkPath('/content.js');
         checkPath('/usytrace-receiver.js');
+    });
+
+    it('only statically injects the lightweight contextmenu tracker script', () => {
+        assert.deepEqual(firefoxManifest.content_scripts[0].js, ['/contextmenu-tracker.js']);
+        assert.deepEqual(chromeManifest.content_scripts[0].js, ['/contextmenu-tracker.js']);
+    });
+});
+
+describe('UsyTrace Extension Context Menu Tracker', () => {
+    it('records right-click coordinates and target on globalThis and guards against duplicate listeners', () => {
+        const code = fs.readFileSync(path.join(EXT_SRC, 'contextmenu-tracker.js'), 'utf8');
+        const listeners = [];
+        class FakeElement {}
+        const sandbox = {
+            globalThis: {},
+            Element: FakeElement,
+            document: {
+                addEventListener(type, fn, capture) {
+                    listeners.push({ type, fn, capture });
+                },
+            },
+        };
+        sandbox.globalThis = sandbox;
+
+        vm.runInNewContext(code, sandbox, { filename: 'contextmenu-tracker.js' });
+        vm.runInNewContext(code, sandbox, { filename: 'contextmenu-tracker.js' });
+
+        assert.equal(listeners.length, 1);
+        assert.equal(listeners[0].type, 'contextmenu');
+        assert.equal(listeners[0].capture, true);
+
+        const target = new FakeElement();
+        listeners[0].fn({ target, clientX: 123, clientY: 456 });
+        assert.equal(sandbox.__usytraceLastContextMenu.target, target);
+        assert.equal(sandbox.__usytraceLastContextMenu.clientX, 123);
+        assert.equal(sandbox.__usytraceLastContextMenu.clientY, 456);
+        assert.equal(typeof sandbox.__usytraceLastContextMenu.timestamp, 'number');
     });
 });

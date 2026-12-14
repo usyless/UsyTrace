@@ -42,9 +42,7 @@
         "<all_urls>"
       ],
       "js": [
-        "/common.js",
-        "/image-finder.js",
-        "/content.js"
+        "/contextmenu-tracker.js"
       ],
       "all_frames": true,
       "run_at": "document_idle"

@@ -172,6 +172,24 @@ async function fetchImageAsDataUrl(url, filename) {
 }
 
 /**
+ * Dynamically inject the image finder and content resolver into the clicked tab/frame.
+ * @param {number} tabId
+ * @param {number | undefined} frameId
+ */
+async function injectFinderScripts(tabId, frameId) {
+    const files = ['/image-finder.js', '/content.js'];
+    if (ext.scripting?.executeScript) {
+        const target = Number.isInteger(frameId) ? { tabId, frameIds: [frameId] } : { tabId };
+        await ext.scripting.executeScript({ target, files });
+    } else if (ext.tabs?.executeScript) {
+        for (const file of files) {
+            const details = Number.isInteger(frameId) ? { file, frameId } : { file };
+            await ext.tabs.executeScript(tabId, details);
+        }
+    }
+}
+
+/**
  * Inject the receiver script into the opened UsyTrace tab.
  * @param {number} tabId
  */
@@ -274,9 +292,10 @@ ext.contextMenus.onClicked.addListener(async (info, tab) => {
     const settings = await common.loadSettings();
     let candidatePayload = null;
 
-    // 1. Ask content script in the clicked tab/frame for the nearest (or hidden) image
+    // 1. Dynamically inject image finder into the clicked tab/frame and ask for the nearest (or hidden) image
     if (tab?.id != null && tab.id >= 0) {
         try {
+            await injectFinderScripts(tab.id, info.frameId);
             const msgOptions = Number.isInteger(info.frameId) ? { frameId: info.frameId } : undefined;
             const response = await ext.tabs.sendMessage(
                 tab.id,
@@ -292,7 +311,7 @@ ext.contextMenus.onClicked.addListener(async (info, tab) => {
                 candidatePayload = response.payload;
             }
         } catch {
-            // Content script may not be injected on restricted pages (e.g. native image viewer)
+            // Scripts cannot be injected on restricted pages (e.g. native image viewer)
         }
     }
 

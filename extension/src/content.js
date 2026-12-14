@@ -1,28 +1,14 @@
 (() => {
     'use strict';
 
-    const ext = globalThis.extension;
+    if (globalThis.__usytraceContentInstalled) return;
+    globalThis.__usytraceContentInstalled = true;
+
+    const ext = (typeof browser !== 'undefined' && browser?.runtime?.sendMessage)
+        ? browser
+        : (typeof chrome !== 'undefined' ? chrome : null);
     const finder = globalThis.UsyTraceImageFinder;
     if (!ext || !finder) return;
-
-    /** @type {{ target: Element | null, clientX: number, clientY: number, timestamp: number }} */
-    let lastContextMenu = {
-        target: null,
-        clientX: NaN,
-        clientY: NaN,
-        timestamp: 0,
-    };
-
-    // Capture-phase listener ensures we record the exact click coordinates and target
-    // even if the website stops propagation on contextmenu.
-    document.addEventListener('contextmenu', (e) => {
-        lastContextMenu = {
-            target: e.target instanceof Element ? e.target : null,
-            clientX: e.clientX,
-            clientY: e.clientY,
-            timestamp: Date.now(),
-        };
-    }, true);
 
     /**
      * Convert a Blob into a base64 data URL.
@@ -236,7 +222,8 @@
 
         (async () => {
             try {
-                const hasRecentClick = (Date.now() - lastContextMenu.timestamp) < 15000;
+                const lastContextMenu = globalThis.__usytraceLastContextMenu;
+                const hasRecentClick = Boolean(lastContextMenu) && (Date.now() - lastContextMenu.timestamp) < 15000;
                 const target = hasRecentClick ? lastContextMenu.target : null;
                 const clickX = hasRecentClick ? lastContextMenu.clientX : NaN;
                 const clickY = hasRecentClick ? lastContextMenu.clientY : NaN;
