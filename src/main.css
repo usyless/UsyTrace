@@ -146,9 +146,13 @@ body {
     border: var(--border-width) solid var(--primary);
 }
 
-a.sidebarSection.standardButton {
+a.standardButton {
     text-decoration: none;
     color: var(--text);
+    text-align: center;
+}
+
+#extensionLinks {
     text-align: center;
 }
 
@@ -158,7 +162,8 @@ a.sidebarSection.standardButton {
     column-gap: var(--spacing);
 }
 
-.moveButtons button {
+.moveButtons button,
+.moveButtons a {
     flex-grow: 1;
     padding: var(--spacing);
 }

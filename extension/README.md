@@ -2,6 +2,13 @@
 
 Right-click any element on any webpage and click **"Open nearest image in UsyTrace"** to immediately open the image in [UsyTrace](https://usyless.uk/trace/).
 
+## Installation
+
+<a href="https://addons.mozilla.org/en-GB/firefox/addon/usytrace/"><img src="https://github.com/usyless/twitter-improvements/blob/main/assets/3rdparty/firefox-addons.webp?raw=true" alt="Firefox Addons Link"></a>
+
+
+<a href="https://chromewebstore.google.com/detail/usytrace/oikggpfapldfnlnhbmahlbffjkbkbabh"><img src="https://github.com/usyless/twitter-improvements/blob/main/assets/3rdparty/chrome-web-store.png?raw=true" alt="Chrome Web Store Link"></a>
+
 ## Features
 
 - **Uses the actual UsyTrace website** (`https://usyless.uk/trace/` by default, or any custom/local URL in settings) — fetches cross-origin images from the background script and injects them directly into UsyTrace's file loader.

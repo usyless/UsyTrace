@@ -95,7 +95,21 @@ document.getElementById("about").addEventListener('click', () => {
     usygraphLink.textContent = 'UsyGraph';
     usygraph.appendChild(usygraphLink);
 
-    innerWrapper.append(meText, lower, contact, discord, email, github, usygraph, smallest);
+    const extension = document.createElement('div');
+    extension.textContent = 'Browser Extension: ';
+    const firefoxLink = document.createElement('a');
+    firefoxLink.href = 'https://addons.mozilla.org/en-GB/firefox/addon/usytrace/';
+    firefoxLink.target = '_blank';
+    firefoxLink.rel = 'noopener';
+    firefoxLink.textContent = 'Firefox';
+    const chromeLink = document.createElement('a');
+    chromeLink.href = 'https://chromewebstore.google.com/detail/usytrace/oikggpfapldfnlnhbmahlbffjkbkbabh';
+    chromeLink.target = '_blank';
+    chromeLink.rel = 'noopener';
+    chromeLink.textContent = 'Chrome';
+    extension.append(firefoxLink, ' | ', chromeLink);
+
+    innerWrapper.append(meText, lower, contact, discord, email, github, usygraph, extension, smallest);
     wrapper.append(logoWrapper, innerWrapper);
 
     createPopup(wrapper, {listeners: [

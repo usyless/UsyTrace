@@ -1,5 +1,5 @@
 const cacheSuffix = '-trace';
-const cacheName = `v113${cacheSuffix}`;
+const cacheName = `v114${cacheSuffix}`;
 
 const contentToCache = [
     './favicon.ico',
