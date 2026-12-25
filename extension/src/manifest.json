@@ -19,6 +19,7 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "usytrace@usyless.uk",
+      "strict_min_version": "92.0",
       "data_collection_permissions": {
         "required": ["none"]
       }

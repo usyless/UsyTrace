@@ -253,7 +253,11 @@ async function openUsyTraceWithImage(imagePayload, settings) {
  */
 async function setupContextMenu() {
     try {
-        await ext.contextMenus.removeAll();
+        if (globalThis.chromeMode) {
+            await new Promise((resolve) => ext.contextMenus.removeAll(() => resolve()));
+        } else {
+            await ext.contextMenus.removeAll();
+        }
     } catch {
         // ignore
     }
