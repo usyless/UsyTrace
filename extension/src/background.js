@@ -248,28 +248,41 @@ async function openUsyTraceWithImage(imagePayload, settings) {
     }
 }
 
+let contextMenuSetupQueue = Promise.resolve();
+
 /**
  * Register the right-click context menu item cleanly.
  */
-async function setupContextMenu() {
-    try {
-        if (globalThis.chromeMode) {
-            await new Promise((resolve) => ext.contextMenus.removeAll(() => resolve()));
-        } else {
-            await ext.contextMenus.removeAll();
+function setupContextMenu() {
+    contextMenuSetupQueue = contextMenuSetupQueue.then(async () => {
+        try {
+            if (globalThis.chromeMode) {
+                await new Promise((resolve) => ext.contextMenus.removeAll(() => {
+                    void ext.runtime?.lastError;
+                    resolve();
+                }));
+            } else {
+                await ext.contextMenus.removeAll();
+            }
+        } catch {
+            // ignore
         }
-    } catch {
-        // ignore
-    }
-    try {
-        ext.contextMenus.create({
-            id: MENU_ID,
-            title: 'Open nearest image in UsyTrace',
-            contexts: ['all'],
-        });
-    } catch (err) {
-        console.error('[UsyTrace] Failed to create context menu:', err);
-    }
+        try {
+            ext.contextMenus.create(
+                {
+                    id: MENU_ID,
+                    title: 'Open nearest image in UsyTrace',
+                    contexts: ['all'],
+                },
+                () => {
+                    void ext.runtime?.lastError;
+                }
+            );
+        } catch (err) {
+            console.error('[UsyTrace] Failed to create context menu:', err);
+        }
+    });
+    return contextMenuSetupQueue;
 }
 
 ext.runtime.onInstalled.addListener(() => {

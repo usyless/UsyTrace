@@ -1,6 +1,6 @@
 {
   "name": "usytrace-extension",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Right-click any element on any webpage to open the nearest image directly in UsyTrace.",
   "homepage": "https://github.com/usyless/UsyTrace",
   "bugs": {
