@@ -124,6 +124,10 @@ a.sidebarSection.standardButton {
     aspect-ratio: 1;
 }
 
+#usygraph-text {
+    font-size: 1.5em;
+}
+
 #mobileTopBar,
 #drawerBackdrop {
     display: none;

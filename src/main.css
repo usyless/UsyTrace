@@ -262,6 +262,32 @@ input[type="number"]:focus-visible, select:focus-visible {
     cursor: crosshair;
 }
 
+#defaultMainText {
+    max-width: 640px;
+    padding: 0 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    row-gap: 10px;
+}
+
+#defaultMainText h1 {
+    margin: 0;
+    font-size: 1.6em;
+}
+
+#defaultMainText .defaultSubtitle {
+    margin: 0;
+    font-size: 1.05em;
+}
+
+#defaultMainText .defaultDesc {
+    margin: 4px 0 0;
+    font-size: 0.9em;
+    opacity: 0.72;
+    line-height: 1.45;
+}
+
 #imageContainerInner {
     --overlay-x: #00e676;
     --overlay-y: #00d4ff;
@@ -802,8 +828,19 @@ input[type="text"] {
     }
 
     #defaultMainText {
-        font-size: 1.15em;
         padding: 0 12px;
+    }
+
+    #defaultMainText h1 {
+        font-size: 1.2em;
+    }
+
+    #defaultMainText .defaultSubtitle {
+        font-size: 0.95em;
+    }
+
+    #defaultMainText .defaultDesc {
+        font-size: 0.85em;
     }
 
     #imageQueueContainer {

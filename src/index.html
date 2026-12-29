@@ -3,18 +3,60 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UsyTrace</title>
-    <meta content="Trace frequency responses from images." name="description">
-    <meta property="og:title" content="UsyTrace">
-    <meta property="og:description" content="Online Frequency Response Tracing">
+    <title>UsyTrace - Frequency Response Graph Tracer</title>
+    <meta name="description" content="Trace frequency response graphs from images in your browser with OCR axis detection, compensation targets, and CSV/TXT export. Free and local.">
+    <meta name="theme-color" content="#1e1f22">
+    <link rel="canonical" href="https://usyless.uk/trace/">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="UsyTrace">
     <meta property="og:url" content="https://usyless.uk/trace/">
-    <link rel="canonical" href="https://usyless.uk/trace/"/>
-    <meta property="og:image" content="https://usyless.uk/assets/usytrace.ico">
+    <meta property="og:title" content="UsyTrace - Frequency Response Graph Tracer">
+    <meta property="og:description" content="Trace frequency response graphs from images in your browser with OCR axis detection, compensation targets, and CSV/TXT export. Free and local.">
+    <meta property="og:image" content="https://usyless.uk/trace/assets/icon512.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="512">
+    <meta property="og:image:height" content="512">
+    <meta property="og:image:alt" content="UsyTrace logo">
+
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="UsyTrace - Frequency Response Graph Tracer">
+    <meta name="twitter:description" content="Trace frequency response graphs from images in your browser with OCR axis detection, compensation targets, and CSV/TXT export. Free and local.">
+    <meta name="twitter:image" content="https://usyless.uk/trace/assets/icon512.png">
+    <meta name="twitter:image:alt" content="UsyTrace logo">
+
     <link rel="icon" type="image/svg+xml" href="./favicon.svg">
     <link rel="shortcut icon" type="image/x-icon" href="./favicon.ico">
-    <meta name="keywords" content="usy, frequency response, frequency response trace, frequency response tracing, trace frequency response, trace graph">
-    <link rel="manifest" href="./usytrace.webmanifest"/>
+    <link rel="apple-touch-icon" href="./assets/icon192.png">
+    <link rel="manifest" href="./usytrace.webmanifest">
     <link rel="stylesheet" href="./main.min.css">
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            "name": "UsyTrace",
+            "url": "https://usyless.uk/trace/",
+            "description": "Trace frequency response graphs from images in your browser with OCR axis detection, compensation targets, and CSV/TXT export.",
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript and WebAssembly",
+            "isAccessibleForFree": true,
+            "offers": {
+                "@type": "Offer",
+                "price": "0",
+                "priceCurrency": "USD"
+            },
+            "image": "https://usyless.uk/trace/assets/icon512.png",
+            "featureList": [
+                "Automatic frequency response curve tracing from images",
+                "OCR-assisted SPL and frequency axis calibration",
+                "Live logarithmic frequency response grid overlay",
+                "Built-in 5128 DF, KEMAR DF, and custom compensation targets",
+                "Export to CSV and TXT with configurable points per octave (PPO)",
+                "100% client-side WebAssembly processing with no uploads or analytics"
+            ]
+        }
+    </script>
     <script>
         try {
             // for some reason
@@ -39,8 +81,8 @@
     <noscript>
         <div class="fullscreen blur" style="z-index: 99"></div>
         <div class="fullscreen" style="z-index: 100; padding: 40px;">
-            <h1>Your JavaScript is disabled.
-                This website will not function without JavaScript, please enable it to use the site.</h1>
+            <h2>Your JavaScript is disabled.
+                This website will not function without JavaScript, please enable it to use the site.</h2>
         </div>
     </noscript>
     <header id="mobileTopBar">
@@ -249,9 +291,9 @@
             <div id="imageContainerInner">
                 <div id="glass" class="hidden magnify removePointerEvents">
                     <div id="glassBackground"></div>
-                    <img src="" alt="">
+                    <img alt="">
                 </div>
-                <img id='uploadedImage' src='' alt='' class="canvasSizing"/>
+                <img id='uploadedImage' alt='' class="canvasSizing"/>
                 <svg id="graphOverlay" class="canvasSizing hidden removePointerEvents"></svg>
                 <svg id="trace" class="canvasSizing removePointerEvents">
                     <path stroke="#000000" fill="transparent" d=""></path>
@@ -279,7 +321,11 @@
                 <svg id="erasing" class="canvasSizing hidden removePointerEvents">
                     <rect x="0" y="0" width="0" height="100%"></rect>
                 </svg>
-                <h1 id="defaultMainText">Please Load Images (Drop onto the page, or paste with Ctrl+V)</h1>
+                <div id="defaultMainText">
+                    <h1>UsyTrace - Frequency Response Graph Tracer</h1>
+                    <p class="defaultSubtitle">Drop graph images onto the page, paste with Ctrl+V, or click <strong>Load from files</strong>.</p>
+                    <p class="defaultDesc">Digitize headphone, IEM, and speaker frequency response curves with OCR axis detection, compensation targets, and CSV/TXT export - processed 100% locally in your browser.</p>
+                </div>
             </div>
         </div>
         <div id="imageQueueContainer">

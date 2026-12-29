@@ -3,13 +3,58 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UsyGraph</title>
-    <meta name="description" content="Graph, compare, compensate, tilt, measure, and smooth frequency responses in your browser.">
-    <meta property="og:title" content="UsyGraph">
-    <meta property="og:description" content="Online Frequency Response Grapher, Measurer and Tools">
+    <title>UsyGraph - Frequency Response Grapher, AutoEQ &amp; Mic Tool</title>
+    <meta name="description" content="Graph, compare, compensate, smooth, tilt, average, measure via microphone, and AutoEQ frequency responses in your browser. Free, local, and private.">
+    <meta name="theme-color" content="#1e1f22">
+    <link rel="canonical" href="https://usyless.uk/graph/">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="UsyGraph">
+    <meta property="og:url" content="https://usyless.uk/graph/">
+    <meta property="og:title" content="UsyGraph - Frequency Response Grapher, AutoEQ &amp; Mic Tool">
+    <meta property="og:description" content="Graph, compare, compensate, smooth, tilt, average, measure via microphone, and AutoEQ frequency responses in your browser. Free, local, and private.">
+    <meta property="og:image" content="https://usyless.uk/graph/assets/icon512.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="512">
+    <meta property="og:image:height" content="512">
+    <meta property="og:image:alt" content="UsyGraph logo">
+
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="UsyGraph - Frequency Response Grapher, AutoEQ &amp; Mic Tool">
+    <meta name="twitter:description" content="Graph, compare, compensate, smooth, tilt, average, measure via microphone, and AutoEQ frequency responses in your browser. Free, local, and private.">
+    <meta name="twitter:image" content="https://usyless.uk/graph/assets/icon512.png">
+    <meta name="twitter:image:alt" content="UsyGraph logo">
+
     <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-    <link rel="manifest" href="./usygraph.webmanifest"/>
+    <link rel="apple-touch-icon" href="./assets/icon192.png">
+    <link rel="manifest" href="./usygraph.webmanifest">
     <link rel="stylesheet" href="./css/main.min.css">
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            "name": "UsyGraph",
+            "url": "https://usyless.uk/graph/",
+            "description": "Graph, compare, compensate, smooth, tilt, average, measure via microphone, and AutoEQ frequency responses in your browser.",
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript",
+            "isAccessibleForFree": true,
+            "offers": {
+                "@type": "Offer",
+                "price": "0",
+                "priceCurrency": "USD"
+            },
+            "image": "https://usyless.uk/graph/assets/icon512.png",
+            "featureList": [
+                "Interactive frequency response graphing and curve comparison",
+                "Fractional-octave smoothing, tilt, normalisation, and target compensation",
+                "Parametric EQ editor and AutoEQ with Equalizer APO and Wavelet export",
+                "In-browser microphone measurement (sine sweeps, continuous noise, impulse response import)",
+                "SVG, PNG, and CSV/TXT curve export with 100% local processing"
+            ]
+        }
+    </script>
     <script>
         try {
             const themeChange = () => {
@@ -31,8 +76,8 @@
     <noscript>
         <div class="fullscreen blur" style="z-index: 99"></div>
         <div class="fullscreen" style="z-index: 100; padding: 40px;">
-            <h1>Your JavaScript is disabled.
-                This website will not function without JavaScript, please enable it to use the site.</h1>
+            <h2>Your JavaScript is disabled.
+                This website will not function without JavaScript, please enable it to use the site.</h2>
         </div>
     </noscript>
 
@@ -50,7 +95,7 @@
     <div id="sidebar">
         <div class="sidebarSection" id="title" title="UsyGraph">
             <img src="./favicon.svg" alt="UsyGraph" draggable="false" id="usygraph-logo">
-            <h2 id="usygraph-text">UsyGraph</h2>
+            <h1 id="usygraph-text">UsyGraph</h1>
             <button type="button" class="standardButton iconBtn mobileOnly" id="closeSidebarBtn" title="Close controls" aria-label="Close controls">✕</button>
         </div>
 
