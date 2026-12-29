@@ -233,7 +233,7 @@ function buildWelcome() {
 
     welcome.append(
         logo,
-        element('h1', null, 'Welcome to UsyTrace'),
+        element('h2', null, 'Welcome to UsyTrace'),
         element('p', null, 'Trace a frequency response from an image, then export it. This runs through tracing, exporting, and the settings worth knowing about. (It\'s actually good this time)'),
         buttons
     );

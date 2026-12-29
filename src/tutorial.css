@@ -46,7 +46,7 @@
     pointer-events: none;
 }
 
-.tutorialWelcome h1 {
+.tutorialWelcome h2 {
     margin: 0;
     font-size: clamp(1.8em, 5vw, 2.6em);
 }
